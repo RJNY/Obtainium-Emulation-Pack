@@ -1641,6 +1641,21 @@
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
+    },
+    {
+      "id": "dev.igawa6.edenduo",
+      "url": "https://github.com/igawa6/eden-duo",
+      "author": "igawa6",
+      "name": "Eden Duo",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Nintendo Switch emulator (dual-screen fork)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     }
   ],
   "settings": {
