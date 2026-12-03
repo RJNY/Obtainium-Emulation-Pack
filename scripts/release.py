@@ -42,13 +42,6 @@ RELEASES_URL = "https://github.com/RJNY/Obtainium-Emulation-Pack/releases/tag"
 SEMVER_PATTERN = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 
 
-def load_owner_emails() -> set[str]:
-    raw = os.environ.get("OWNER_EMAILS", "")
-    if not raw.strip():
-        return set()
-    return {email.strip().lower() for email in raw.split(",") if email.strip()}
-
-
 def run(
     cmd: list[str],
     capture: bool = False,
@@ -194,7 +187,29 @@ def diff_apps(
         if json.dumps(old_norm, sort_keys=True) != json.dumps(new_norm, sort_keys=True):
             changed.append(new_apps[k])
 
+    added, moved, removed = pair_moved_apps(added, removed)
+    changed.extend(moved)
     return added, changed, removed
+
+
+def pair_moved_apps(
+    added: list[dict[str, Any]],
+    removed: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Treat a unique id, URL, or name match as one app that moved, not a remove plus an add."""
+    added_left = list(added)
+    removed_left = list(removed)
+    moved: list[dict[str, Any]] = []
+    for field in ("id", "url", "name"):
+        for old in list(removed_left):
+            added_matches = [app for app in added_left if app.get(field) == old.get(field)]
+            removed_matches = [app for app in removed_left if app.get(field) == old.get(field)]
+            if len(added_matches) != 1 or len(removed_matches) != 1:
+                continue
+            moved.append(added_matches[0])
+            added_left.remove(added_matches[0])
+            removed_left.remove(old)
+    return added_left, moved, removed_left
 
 
 def _make_ref_key(app: dict[str, Any]) -> str:
@@ -272,46 +287,116 @@ def _git_log_lines(since_tag: str | None, pretty_format: str) -> list[str]:
     return result.stdout.strip().splitlines()
 
 
+GITHUB_USERNAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+
+
+def valid_github_username(username: str) -> str | None:
+    username = username.removesuffix("[bot]")
+    if not username or username.isdigit() or not GITHUB_USERNAME.fullmatch(username):
+        return None
+    return username
+
+
 def extract_github_username(email: str) -> str | None:
     if not email.endswith(GITHUB_NOREPLY_SUFFIX):
         return None
     local_part = email[: -len(GITHUB_NOREPLY_SUFFIX)]
     if "+" in local_part:
-        return local_part.split("+", 1)[1]
-    return local_part
+        local_part = local_part.split("+", 1)[1]
+    return valid_github_username(local_part)
 
 
-def format_contributor(name: str, email: str) -> str:
-    username = extract_github_username(email)
+def format_contributor(name: str, username: str | None) -> str:
     if username:
         return f"@{username}"
     return name
 
 
-def get_contributors(since_tag: str | None) -> list[str]:
-    owner_emails = load_owner_emails()
-    seen: set[str] = set()
-    contributors: list[str] = []
+TRAILING_PR = re.compile(r"\s*\(#(\d+)\)\s*$")
+MERGE_PR = re.compile(r"^Merge pull request #(\d+)\b")
 
-    for line in _git_log_lines(since_tag, "%an%x00%ae"):
-        if "\x00" not in line:
+
+def load_commit_logins(since_tag: str | None) -> dict[str, str]:
+    if not since_tag:
+        return {}
+    result = run(
+        [
+            "gh", "api",
+            f"repos/RJNY/Obtainium-Emulation-Pack/compare/{since_tag}...HEAD",
+            "--jq", r'.commits[] | [.sha, (.author.login // "")] | @tsv',
+        ],
+        capture=True,
+        check=False,
+    )
+    if result.returncode != 0 or not result.stdout.strip():
+        return {}
+    logins: dict[str, str] = {}
+    for line in result.stdout.splitlines():
+        sha, _, login = line.partition("\t")
+        username = valid_github_username(login)
+        if username:
+            logins[sha] = username
+    return logins
+
+
+def load_pull_requests(since_tag: str | None) -> dict[str, int]:
+    rev = f"{since_tag}..HEAD" if since_tag else "HEAD"
+    result = run(
+        ["git", "log", rev, "--merges", "--pretty=format:%H%x00%s"],
+        capture=True,
+        check=False,
+    )
+    if result.returncode != 0 or not result.stdout.strip():
+        return {}
+    mapping: dict[str, int] = {}
+    for line in result.stdout.splitlines():
+        sha, _, subject = line.partition("\x00")
+        match = MERGE_PR.match(subject.strip())
+        if not match:
             continue
-        name, email = line.split("\x00", 1)
-        name, email = name.strip(), email.strip()
-
-        if email.lower() in owner_emails:
+        number = int(match.group(1))
+        introduced = run(
+            ["git", "rev-list", f"{sha}^1..{sha}^2"],
+            capture=True,
+            check=False,
+        )
+        if introduced.returncode != 0:
             continue
-
-        formatted = format_contributor(name, email)
-        if formatted not in seen:
-            seen.add(formatted)
-            contributors.append(formatted)
-
-    return sorted(contributors, key=str.lower)
+        for commit in introduced.stdout.splitlines():
+            mapping.setdefault(commit, number)
+    return mapping
 
 
-def get_commit_summaries(since_tag: str | None) -> list[str]:
-    return [line.strip() for line in _git_log_lines(since_tag, "%s") if line.strip()]
+def summary_line(sha: str, name: str, email: str, subject: str, logins: dict[str, str], pulls: dict[str, int]) -> str:
+    username = extract_github_username(email) or logins.get(sha)
+    pull = pulls.get(sha)
+    trailing = TRAILING_PR.search(subject)
+    if pull is None and trailing:
+        pull = int(trailing.group(1))
+    if pull is not None:
+        subject = TRAILING_PR.sub("", subject)
+    credit = format_contributor(name, username)
+    if pull is not None:
+        credit = f"{credit} #{pull}"
+    else:
+        short = sha[:7]
+        credit = f"{credit} [{short}](https://github.com/RJNY/Obtainium-Emulation-Pack/commit/{sha})"
+    return f"- {subject} | {credit}"
+
+
+def get_summary_lines(since_tag: str | None) -> list[str]:
+    logins = load_commit_logins(since_tag)
+    pulls = load_pull_requests(since_tag)
+    lines: list[str] = []
+    for line in _git_log_lines(since_tag, "%H%x00%an%x00%ae%x00%s"):
+        parts = line.split("\x00")
+        if len(parts) != 4:
+            continue
+        sha, name, email, subject = (part.strip() for part in parts)
+        if not subject or subject.startswith("Merge ") or subject.startswith("release:"):
+            continue
+        lines.append(summary_line(sha, name, email, subject, logins, pulls))
+    return lines
 
 
 def generate_release_notes(
@@ -324,23 +409,12 @@ def generate_release_notes(
     lines: list[str] = []
 
     lines.append("## Summary\n")
-    commits = get_commit_summaries(latest_tag)
-    if commits:
-        for msg in commits:
-            if msg.startswith("Merge ") or msg.startswith("release:"):
-                continue
-            lines.append(f"- {msg}")
+    summaries = get_summary_lines(latest_tag)
+    if summaries:
+        lines.extend(summaries)
     else:
         lines.append("- ")
     lines.append("")
-
-    contributors = get_contributors(latest_tag)
-    if contributors:
-        lines.append("## Contributors\n")
-        lines.append("Thanks to the following people for their contributions to this release:\n")
-        for contributor in contributors:
-            lines.append(f"- {contributor}")
-        lines.append("")
 
     if added or changed or removed:
         lines.append("## App Changes\n")
