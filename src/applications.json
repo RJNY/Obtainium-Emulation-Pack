@@ -1608,6 +1608,23 @@
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
+    },
+    {
+      "id": "446453900",
+      "url": "https://github.com/bmdhacks/malisx2",
+      "author": "bmdhacks",
+      "name": "malisx2",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "trackOnly": true,
+        "appName": "malisx2",
+        "about": "Mali Vulkan drivers for ARMSX2"
+      },
+      "categories": [
+        "Track Only"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     }
   ],
   "settings": {
