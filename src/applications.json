@@ -1674,6 +1674,24 @@
       "meta": {
         "excludeFromExport": true
       }
+    },
+    {
+      "id": "org.retroshelf.app",
+      "url": "https://github.com/retroshelf-org/android",
+      "author": "retroshelf-org",
+      "name": "retroshelf",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Logs emulator sessions and uploads them to a retroshelf profile"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "urlOverride": "https://www.retroshelf.org"
+      }
     }
   ],
   "settings": {
