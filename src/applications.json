@@ -554,7 +554,7 @@
       "name": "Winlator-Ludashi",
       "preferredApkIndex": 0,
       "additionalSettings": {
-        "apkFilterRegEx": "bionic-vanilla",
+        "apkFilterRegEx": "bionic-vanilla|vanilla-bionic",
         "about": "Winlator fork with Ludashi optimizations"
       },
       "categories": [
