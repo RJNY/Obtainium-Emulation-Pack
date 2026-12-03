@@ -1593,6 +1593,21 @@
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
+    },
+    {
+      "id": "fyi.slot.konkr",
+      "url": "https://github.com/Baggio94/slot-for-android",
+      "author": "Baggio94",
+      "name": "SLOT.",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Handheld launcher with bundled RetroArch cores"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     }
   ],
   "settings": {
