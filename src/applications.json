@@ -1485,6 +1485,19 @@
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.quiverlauncher.app",
+      "url": "https://github.com/tgeorgiadis/quiver-launcher",
+      "author": "tgeorgiadis",
+      "name": "Quiver Launcher",
+      "preferredApkIndex": 0,
+      "additionalSettings": {},
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     }
   ],
   "settings": {
