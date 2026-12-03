@@ -1268,6 +1268,7 @@
       "additionalSettings": {
         "includePrereleases": true,
         "fallbackToOlderReleases": false,
+        "filterReleaseTitlesByRegEx": "nightly",
         "apkFilterRegEx": "Android-arm64\\.apk$",
         "appName": "ARMSX2 Nightly",
         "about": "PlayStation 2 emulator (nightly builds)"
@@ -1283,11 +1284,12 @@
     },
     {
       "id": "org.citron.citron_emu",
-      "url": "https://github.com/citron-neo/emulator",
-      "author": "citron-neo",
+      "url": "https://git.mythrax-rs.org/Citron-NEO/emulator",
+      "author": "Citron-NEO",
       "name": "Citron Neo",
       "preferredApkIndex": 0,
       "additionalSettings": {
+        "apkFilterRegEx": "app-mainline-release\\.apk$|android\\.apk$",
         "appName": "Citron Neo",
         "about": "Nintendo Switch emulator"
       },
@@ -1295,7 +1297,7 @@
         "Emulator"
       ],
       "allowIdChange": false,
-      "overrideSource": "GitHub",
+      "overrideSource": "Codeberg",
       "meta": {
         "nameOverride": "Citron Neo"
       }
