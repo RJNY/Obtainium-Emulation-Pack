@@ -1692,6 +1692,19 @@
       "meta": {
         "urlOverride": "https://www.retroshelf.org"
       }
+    },
+    {
+      "id": "com.joeysretro.joey64",
+      "url": "https://github.com/JoeysRetroHandhelds/Joey64",
+      "author": "JoeysRetroHandhelds",
+      "name": "Joey64",
+      "preferredApkIndex": 0,
+      "additionalSettings": {},
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     }
   ],
   "settings": {
