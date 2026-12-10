@@ -1741,6 +1741,21 @@
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
+    },
+    {
+      "id": "io.github.somecomputerguy.cia3dsnds",
+      "url": "https://github.com/SomeComputerGuy/cia3dsnds-android",
+      "author": "SomeComputerGuy",
+      "name": "CIA/NDS Decryptor",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Decrypts your own 3DS and DS/DSi dumps for emulators"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     }
   ],
   "settings": {
