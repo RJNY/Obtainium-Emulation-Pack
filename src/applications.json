@@ -16,6 +16,75 @@
       "overrideSource": "GitHub"
     },
     {
+      "id": "com.nanodata.armsx",
+      "url": "https://github.com/ARMSX2/ARMSX1",
+      "author": "ARMSX2",
+      "name": "ARMSX1",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "PlayStation 1 emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.armsx2",
+      "url": "https://github.com/ARMSX2/ARMSX2",
+      "author": "ARMSX2",
+      "name": "ARMSX2",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "verifyLatestTag": true,
+        "about": "PlayStation 2 emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.armsx2.nightly",
+      "url": "https://github.com/ARMSX2/ARMSX2",
+      "author": "ARMSX2",
+      "name": "ARMSX2 Nightly",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "fallbackToOlderReleases": false,
+        "filterReleaseTitlesByRegEx": "nightly",
+        "apkFilterRegEx": "Android-arm64\\.apk$",
+        "appName": "ARMSX2 Nightly",
+        "about": "PlayStation 2 emulator (nightly builds)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "excludeFromExport": true
+      }
+    },
+    {
+      "id": "com.armsx3",
+      "url": "https://github.com/ARMSX2/ARMSX3",
+      "author": "ARMSX2",
+      "name": "ARMSX3",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "PlayStation 3 emulator (RPCS3 port)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
       "id": "org.azahar_emu.azahar",
       "url": "https://github.com/azahar-emu/azahar",
       "author": "azahar-emu",
@@ -55,6 +124,23 @@
       }
     },
     {
+      "id": "info.cemu.cemu",
+      "url": "https://github.com/sapphirerhodonite/cemu",
+      "author": "SapphireRhodonite",
+      "name": "Cemu (DS)",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "releaseTitleAsVersion": true,
+        "about": "Wii U emulator (dual-screen fork)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "nameOverride": "Cemu (DS)"
+    },
+    {
       "id": "org.citra.emu",
       "url": "https://github.com/weihuoya/citra",
       "author": "weihuoya",
@@ -74,6 +160,50 @@
       "overrideSource": "GitHub",
       "meta": {
         "nameOverride": "Citra MMJ"
+      }
+    },
+    {
+      "id": "org.citron.citron_emu",
+      "url": "https://git.mythrax-rs.org/Citron-NEO/emulator",
+      "author": "Citron-NEO",
+      "name": "Citron Neo",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "app-mainline-release\\.apk$|android\\.apk$",
+        "appName": "Citron Neo",
+        "about": "Nintendo Switch emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "Codeberg",
+      "meta": {
+        "nameOverride": "Citron Neo"
+      }
+    },
+    {
+      "id": "org.dolphinemu.dolphinemu",
+      "url": "https://dolphin-emu.org/download/?ref=btn",
+      "author": "dolphin-emu.org",
+      "name": "Dolphin Emulator",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "customLinkFilterRegex": "https:\\/\\/dl.dolphin-emu.org\\/releases.+dolphin.+.apk",
+        "sortByLastLinkSegment": true,
+        "versionExtractionRegEx": "/releases/.+/dolphin-(.+).apk",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "appName": "Dolphin Emulator",
+        "about": "GameCube and Wii emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "HTML",
+      "meta": {
+        "urlOverride": "https://dolphin-emu.org"
       }
     },
     {
@@ -117,30 +247,6 @@
       "overrideSource": "GitHub",
       "meta": {
         "excludeFromExport": true
-      }
-    },
-    {
-      "id": "org.dolphinemu.dolphinemu",
-      "url": "https://dolphin-emu.org/download/?ref=btn",
-      "author": "dolphin-emu.org",
-      "name": "Dolphin Emulator",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "customLinkFilterRegex": "https:\\/\\/dl.dolphin-emu.org\\/releases.+dolphin.+.apk",
-        "sortByLastLinkSegment": true,
-        "versionExtractionRegEx": "/releases/.+/dolphin-(.+).apk",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "appName": "Dolphin Emulator",
-        "about": "GameCube and Wii emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "HTML",
-      "meta": {
-        "urlOverride": "https://dolphin-emu.org"
       }
     },
     {
@@ -218,6 +324,21 @@
       }
     },
     {
+      "id": "dev.igawa6.edenduo",
+      "url": "https://github.com/igawa6/eden-duo",
+      "author": "igawa6",
+      "name": "Eden Duo",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Nintendo Switch emulator (dual-screen fork)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
       "id": "com.flycast.emulator",
       "url": "https://github.com/flyinghead/flycast",
       "author": "flyinghead",
@@ -228,6 +349,81 @@
         "matchGroupToUse": "$1",
         "versionDetection": false,
         "about": "Dreamcast, NAOMI, and Atomiswave emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "io.github.gopher64.gopher64",
+      "url": "https://github.com/gopher64/gopher64",
+      "author": "gopher64",
+      "name": "Gopher64",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Nintendo 64 emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.rfandango.haku_x",
+      "url": "https://github.com/rfandango/hakuX",
+      "author": "rfandango",
+      "name": "Hakux",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Original Xbox emulator (Adreno fork)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.joeysretro.joey64",
+      "url": "https://github.com/JoeysRetroHandhelds/Joey64",
+      "author": "JoeysRetroHandhelds",
+      "name": "Joey64",
+      "preferredApkIndex": 0,
+      "additionalSettings": {},
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "org.tvp.kirikiri2_yuri_debloated_10309",
+      "url": "https://github.com/enaix/Kirikiroid2-debloated",
+      "author": "enaix",
+      "name": "Kirikiroid2-debloated",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "yuri.*\\.apk$",
+        "about": "KiriKiri visual novel engine player (debloated Yuri build)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "dev.lemon.lemon_emulator",
+      "url": "https://github.com/Ghael-V/Lemon-Project",
+      "author": "Ghael-V",
+      "name": "Lemon",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "standard\\.apk$",
+        "about": "Nintendo Switch emulator for Adreno GPUs"
       },
       "categories": [
         "Emulator"
@@ -268,6 +464,94 @@
         "apkFilterRegEx": ".*nightly.*",
         "appName": "MelonDS (nightly)",
         "about": "Nintendo DS emulator (nightly builds)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "xyz.aethersx2.android",
+      "url": "https://github.com/Trixarian/NetherSX2-patch",
+      "author": "Trixarian",
+      "name": "NetherSX2",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "appName": "NetherSX2-Patch",
+        "about": "PlayStation 2 emulator (AetherSX2 patch)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "NetherSX2-Patch"
+      }
+    },
+    {
+      "id": "xyz.aethersx2.android",
+      "url": "https://github.com/Trixarian/NetherSX2-classic",
+      "author": "Trixarian",
+      "name": "NetherSX2 Classic",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "appName": "NetherSX2-Classic",
+        "about": "PlayStation 2 emulator (AetherSX2 classic patch)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "NetherSX2-Classic",
+        "excludeFromExport": true
+      }
+    },
+    {
+      "id": "xyz.aethersx2.tturnip",
+      "url": "https://github.com/nckstwrt/NetherSX2-Turnip",
+      "author": "nckstwrt",
+      "name": "NetherSX2-Turnip",
+      "preferredApkIndex": 1,
+      "additionalSettings": {
+        "about": "PlayStation 2 emulator (Turnip driver build)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "dev.nxnative.android.peanuts",
+      "url": "https://github.com/igawa6/peanuts-native",
+      "author": "igawa6",
+      "name": "Peanuts Native",
+      "preferredApkIndex": 0,
+      "additionalSettings": {},
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "io.wip.pico8",
+      "url": "https://github.com/Macs75/pico8-android",
+      "author": "Macs75",
+      "name": "Pico8 Android",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "PICO-8 fantasy console frontend"
       },
       "categories": [
         "Emulator"
@@ -458,6 +742,702 @@
       }
     },
     {
+      "id": "io.navivani.swiff",
+      "url": "https://github.com/NaviVani-dev/Swiff",
+      "author": "NaviVani",
+      "name": "Swiff",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "verifyLatestTag": true,
+        "about": "Flash game player for Android"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "org.vita3k.emulator",
+      "url": "https://github.com/Vita3K/Vita3K-builds",
+      "author": "Vita3K",
+      "name": "Vita3K",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "verifyLatestTag": true,
+        "about": "PlayStation Vita emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "urlOverride": "https://vita3k.org"
+      }
+    },
+    {
+      "id": "org.vita3k.emulator",
+      "url": "https://github.com/nckstwrt/Vita3K-Plus",
+      "author": "nckstwrt",
+      "name": "Vita3K Plus",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "PlayStation Vita emulator (compatibility fork)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "excludeFromExport": true
+      }
+    },
+    {
+      "id": "me.magnum.melondualds",
+      "url": "https://github.com/SapphireRhodonite/WatermelonDS",
+      "author": "SapphireRhodonite",
+      "name": "WatermelonDS",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "appName": "WatermelonDS",
+        "about": "Nintendo DS emulator (melonDS fork)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "WatermelonDS"
+      }
+    },
+    {
+      "id": "emu.x360mobile.com",
+      "url": "https://github.com/Ashnar2602/X360-Mobile---OFFICIAL",
+      "author": "Ashnar2602",
+      "name": "X360 Mobile",
+      "preferredApkIndex": 1,
+      "additionalSettings": {
+        "about": "Xbox 360 emulator (experimental)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.izzy2lost.x1box",
+      "url": "https://github.com/izzy2lost/xemu",
+      "author": "izzy2lost",
+      "name": "Xemu Android",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "appName": "X1 BOX",
+        "about": "Original Xbox emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "X1 BOX"
+      }
+    },
+    {
+      "id": "xendroid.compose",
+      "url": "https://github.com/rfandango/XenDroid",
+      "author": "rfandango",
+      "name": "Xendroid",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Xbox 360 emulator"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.nendo.argosy",
+      "url": "https://github.com/rommapp/argosy-launcher",
+      "author": "rommapp",
+      "name": "Argosy",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "about": "ROM manager frontend for RomM"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "dev.cannoli.scorza",
+      "url": "https://github.com/CannoliHQ/cannoli",
+      "author": "CannoliHQ",
+      "name": "Cannoli",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "about": "Retro frontend with built-in cores"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "rip.moth.cocoonshell",
+      "url": "https://github.com/inssekt/CocoonFE",
+      "author": "inssekt",
+      "name": "Cocoon FE",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "versionExtractionRegEx": "(b)eta-(.*)",
+        "matchGroupToUse": "$1$2",
+        "versionDetection": false,
+        "about": "Emulation frontend for handhelds"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.k2.consolelauncher",
+      "url": "https://github.com/likeich/console-launcher",
+      "author": "likeich",
+      "name": "Console Launcher",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "about": "Console-style launcher and frontend"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.magneticchen.daijishou",
+      "url": "https://github.com/TapiocaFox/Daijishou",
+      "author": "TapiocaFox",
+      "name": "Daijishō (Legacy)",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "appName": "Daijishō (Legacy)",
+        "about": "Last GitHub APK is 1.5.0 (January 2026). Newer builds are Play-only. Do not install this over a Play copy."
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.iisulauncher",
+      "url": "https://github.com/iisu-network/iiSU",
+      "author": "iisu-network",
+      "name": "iiSU",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "useVersionCodeAsOSVersion": true,
+        "appName": "iiSU",
+        "about": "Visuals-first emulation frontend"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "iiSU",
+        "urlOverride": "https://iisu.network"
+      }
+    },
+    {
+      "id": "com.neogamelab.neostation",
+      "url": "https://github.com/misobadev/neostation-frontend",
+      "author": "misoba",
+      "name": "NeoStation",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "verifyLatestTag": true,
+        "about": "Multi-platform emulation frontend"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub",
+      "meta": {
+        "urlOverride": "https://neostation.dev"
+      }
+    },
+    {
+      "id": "org.pegasus_frontend.android",
+      "url": "https://github.com/mmatyas/pegasus-frontend",
+      "author": "mmatyas",
+      "name": "Pegasus",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "apkFilterRegEx": "android64",
+        "about": "Cross-platform graphical game launcher"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.quiverlauncher.app",
+      "url": "https://github.com/tgeorgiadis/quiver-launcher",
+      "author": "tgeorgiadis",
+      "name": "Quiver Launcher",
+      "preferredApkIndex": 0,
+      "additionalSettings": {},
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.retrohrai.launcher",
+      "url": "https://github.com/retrohrai/Releases",
+      "author": "retrohrai",
+      "name": "RetroHrai",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Retro game launcher"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "fyi.slot.konkr",
+      "url": "https://github.com/Baggio94/slot-for-android",
+      "author": "Baggio94",
+      "name": "SLOT.",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Handheld launcher with bundled RetroArch cores"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.ruby.wavelauncher",
+      "url": "https://github.com/WaveLauncher/WaveLauncher",
+      "author": "Ruby",
+      "name": "Wave Launcher",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "XMB-style frontend for games, media and trophies"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.zneko.launcher",
+      "url": "https://github.com/zneko-org/zneko-launcher",
+      "author": "zneko-org",
+      "name": "ZNeko Launcher",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Game launcher frontend"
+      },
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.moonbench.bifrost",
+      "url": "https://github.com/Pollux-MoonBench/Bifrost",
+      "author": "Pollux-MoonBench",
+      "name": "Bifrost",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "System-level performance tweaks for Android handhelds"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "it.ottaviomiele.chd",
+      "url": "https://github.com/Ottavio97/CHDroid",
+      "author": "Ottavio97",
+      "name": "CHDroid",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "appName": "CHDroid",
+        "about": "CHD file converter for Android"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "CHDroid"
+      }
+    },
+    {
+      "id": "com.aure.clustertune",
+      "url": "https://github.com/AurelioB/cluster-tune",
+      "author": "AurelioB",
+      "name": "Cluster Tune",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "CPU and GPU frequency tuner for handhelds"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.emulnk",
+      "url": "https://github.com/EmuLnk/emulnk",
+      "author": "EmuLnk",
+      "name": "Emulnk",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "about": "Live game dashboard for a second screen"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.producdevity.emureadylite",
+      "url": "https://github.com/Producdevity/EmuReadyAppReleases",
+      "author": "Producdevity",
+      "name": "EmuReady Lite",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Emulation compatibility database"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "EmuReady Lite"
+      }
+    },
+    {
+      "id": "com.quantumsoul.esde_android",
+      "url": "https://github.com/BinaryQuantumSoul/esde_android_apps",
+      "author": "BinaryQuantumSoul",
+      "name": "ES-DE Android Apps",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Android app importer for ES-DE"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.esde.companion",
+      "url": "https://github.com/RobZombie9043/es-de-companion",
+      "author": "RobZombie9043",
+      "name": "ES-DE Companion",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "ES-DE-Companion-v[\\d.]+\\.apk$",
+        "about": "ES-DE dual-screen companion"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.twinlore.app",
+      "url": "https://github.com/alpha-minus/game-twin",
+      "author": "alpha-minus",
+      "name": "Game Twin",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Game-aware companion for guides, maps, and checklists"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "jr.brian.home",
+      "url": "https://github.com/BrianJr03/Jarngreipr",
+      "author": "BrianJr03",
+      "name": "Jarngreipr",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "verifyLatestTag": true,
+        "apkFilterRegEx": "jarngreipr-[\\d.]+\\.apk$",
+        "about": "Dual-screen Android launcher"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "pup.app.mimir",
+      "url": "https://github.com/ItsRetroPup/Mimir",
+      "author": "ItsRetroPup",
+      "name": "Mimir",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "On-device ROM library organizer"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "xyz.blacksheep.mjolnir",
+      "url": "https://github.com/blacksheepmvp/mjolnir",
+      "author": "blacksheepmvp",
+      "name": "Mjolnir",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Home button router for dual-screen devices"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "local.nova.diagnostic",
+      "url": "https://github.com/pippopapera/nova-display-calibration",
+      "author": "pippopapera",
+      "name": "Nova Display Calibration",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Display calibration for Retroid Pocket Nova"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "app.o2ptweaks",
+      "url": "https://github.com/FeralAI/o2ptweaks.app",
+      "author": "FeralAI",
+      "name": "O2P Tweaks",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "AYN Odin 2 Portal system tweaks"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "excludeFromExport": true
+      }
+    },
+    {
+      "id": "de.langerhans.odintools",
+      "url": "https://github.com/langerhans/OdinTools",
+      "author": "langerhans",
+      "name": "OdinTools",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "AYN Odin handheld system tweaks"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "app.nanostack.pixelguide",
+      "url": "https://github.com/rexmont/Pixel-Guide-Android",
+      "author": "rexmont",
+      "name": "Pixel Guide Android",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Pixel art scaling and display guide"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "PixelGuide"
+      }
+    },
+    {
+      "id": "com.kei.pulse",
+      "url": "https://github.com/keiretrogaming/pulse",
+      "author": "keiretrogaming",
+      "name": "Pulse",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Performance tuner with frame-rate targeting"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.raofflineproxy",
+      "url": "https://github.com/misantronic/RAOfflineProxy",
+      "author": "misantronic",
+      "name": "RAOfflineProxy",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Offline RetroAchievements proxy"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "org.retroshelf.app",
+      "url": "https://github.com/retroshelf-org/android",
+      "author": "retroshelf-org",
+      "name": "retroshelf",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Logs emulator sessions and uploads them to a retroshelf profile"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "urlOverride": "https://www.retroshelf.org"
+      }
+    },
+    {
+      "id": "com.med.sleepmanager",
+      "url": "https://github.com/Baggio94/SleepManager",
+      "author": "Baggio94",
+      "name": "Sleepmanager",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Sleep and wake manager for handhelds"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.github.catfriend1.syncthingfork",
+      "url": "https://github.com/researchxxl/syncthing-android",
+      "author": "researchxxl",
+      "name": "Syncthing-Fork",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "verifyLatestTag": true,
+        "apkFilterRegEx": "syncthingfork_release.*\\.apk$",
+        "about": "Continuous file synchronization"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.androosio.thortune",
+      "url": "https://github.com/androosio/thortune",
+      "author": "androosio",
+      "name": "ThorTune",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "AYN Thor handheld system tweaks"
+      },
+      "categories": [
+        "Utilities"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "excludeFromExport": true
+      }
+    },
+    {
+      "id": "com.droiddeck.launcher",
+      "url": "https://github.com/Droid-Deck/DroidDeck",
+      "author": "Droid-Deck",
+      "name": "Droiddeck",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Steam client with Proton for Android"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
       "id": "gamehub.lite",
       "url": "https://github.com/Producdevity/gamehub-lite",
       "author": "Producdevity",
@@ -536,6 +1516,25 @@
       }
     },
     {
+      "id": "org.force9.starboard",
+      "url": "https://github.com/get-starboard/starboard",
+      "author": "get-starboard",
+      "name": "Starboard",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "\\.apk$",
+        "about": "PortMaster game runner for Android"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "urlOverride": "https://get-starboard.app/"
+      }
+    },
+    {
       "id": "com.winlator",
       "url": "https://github.com/brunodev85/winlator",
       "author": "brunodev85",
@@ -584,51 +1583,6 @@
       ],
       "allowIdChange": true,
       "overrideSource": "GitHub"
-    },
-    {
-      "id": "xyz.aethersx2.android",
-      "url": "https://github.com/Trixarian/NetherSX2-classic",
-      "author": "Trixarian",
-      "name": "NetherSX2 Classic",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "appName": "NetherSX2-Classic",
-        "about": "PlayStation 2 emulator (AetherSX2 classic patch)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "NetherSX2-Classic",
-        "excludeFromExport": true
-      }
-    },
-    {
-      "id": "xyz.aethersx2.android",
-      "url": "https://github.com/Trixarian/NetherSX2-patch",
-      "author": "Trixarian",
-      "name": "NetherSX2",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "appName": "NetherSX2-Patch",
-        "about": "PlayStation 2 emulator (AetherSX2 patch)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "NetherSX2-Patch"
-      }
     },
     {
       "id": "com.limelight.noir",
@@ -680,36 +1634,27 @@
       "overrideSource": "GitHub"
     },
     {
-      "id": "com.github.catfriend1.syncthingfork",
-      "url": "https://github.com/researchxxl/syncthing-android",
-      "author": "researchxxl",
-      "name": "Syncthing-Fork",
+      "id": "793772977",
+      "url": "https://github.com/streamingdv/PSPlay-Application-Hosting",
+      "author": "streamingdv",
+      "name": "PXPlay",
       "preferredApkIndex": 0,
       "additionalSettings": {
-        "verifyLatestTag": true,
-        "apkFilterRegEx": "syncthingfork_release.*\\.apk$",
-        "about": "Continuous file synchronization"
+        "versionExtractionRegEx": "v[\\d.]+_v([\\d.]+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "apkFilterRegEx": "PXPlay_Android.*\\.apk",
+        "about": "PlayStation Remote Play client"
       },
       "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.quantumsoul.esde_android",
-      "url": "https://github.com/BinaryQuantumSoul/esde_android_apps",
-      "author": "BinaryQuantumSoul",
-      "name": "ES-DE Android Apps",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Android app importer for ES-DE"
-      },
-      "categories": [
-        "Utilities"
+        "Streaming"
       ],
       "allowIdChange": false,
-      "overrideSource": "GitHub"
+      "overrideSource": "GitHub",
+      "meta": {
+        "excludeFromExport": true,
+        "urlOverride": "https://streamingdv.com"
+      }
     },
     {
       "id": "476086958",
@@ -721,23 +1666,6 @@
         "trackOnly": true,
         "appName": "Adreno Tools Drivers",
         "about": "Adreno GPU driver packages"
-      },
-      "categories": [
-        "Track Only"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "994078275",
-      "url": "https://github.com/MrPurple666/purple-turnip",
-      "author": "MrPurple666",
-      "name": "Mr. Purple Turnip Drivers",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "trackOnly": true,
-        "appName": "Mr. Purple Turnip Drivers",
-        "about": "Custom Turnip GPU drivers"
       },
       "categories": [
         "Track Only"
@@ -764,875 +1692,6 @@
       "overrideSource": "GitHub"
     },
     {
-      "id": "904332840",
-      "url": "https://github.com/RJNY/Obtainium-Emulation-Pack",
-      "author": "RJNY",
-      "name": "Obtainium Emulation Pack",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "trackOnly": true,
-        "appName": "Obtainium Emulation Pack",
-        "about": "Curated emulator and handheld app configs"
-      },
-      "categories": [
-        "Track Only"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.magneticchen.daijishou",
-      "url": "https://github.com/TapiocaFox/Daijishou",
-      "author": "TapiocaFox",
-      "name": "Daijishō (Legacy)",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "appName": "Daijishō (Legacy)",
-        "about": "Last GitHub APK is 1.5.0 (January 2026). Newer builds are Play-only. Do not install this over a Play copy."
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "org.pegasus_frontend.android",
-      "url": "https://github.com/mmatyas/pegasus-frontend",
-      "author": "mmatyas",
-      "name": "Pegasus",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "apkFilterRegEx": "android64",
-        "about": "Cross-platform graphical game launcher"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "org.force9.starboard",
-      "url": "https://github.com/get-starboard/starboard",
-      "author": "get-starboard",
-      "name": "Starboard",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "apkFilterRegEx": "\\.apk$",
-        "about": "PortMaster game runner for Android"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "urlOverride": "https://get-starboard.app/"
-      }
-    },
-    {
-      "id": "793772977",
-      "url": "https://github.com/streamingdv/PSPlay-Application-Hosting",
-      "author": "streamingdv",
-      "name": "PXPlay",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "versionExtractionRegEx": "v[\\d.]+_v([\\d.]+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "apkFilterRegEx": "PXPlay_Android.*\\.apk",
-        "about": "PlayStation Remote Play client"
-      },
-      "categories": [
-        "Streaming"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "excludeFromExport": true,
-        "urlOverride": "https://streamingdv.com"
-      }
-    },
-    {
-      "id": "app.o2ptweaks",
-      "url": "https://github.com/FeralAI/o2ptweaks.app",
-      "author": "FeralAI",
-      "name": "O2P Tweaks",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "AYN Odin 2 Portal system tweaks"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "excludeFromExport": true
-      }
-    },
-    {
-      "id": "de.langerhans.odintools",
-      "url": "https://github.com/langerhans/OdinTools",
-      "author": "langerhans",
-      "name": "OdinTools",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "AYN Odin handheld system tweaks"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "me.magnum.melondualds",
-      "url": "https://github.com/SapphireRhodonite/WatermelonDS",
-      "author": "SapphireRhodonite",
-      "name": "WatermelonDS",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "appName": "WatermelonDS",
-        "about": "Nintendo DS emulator (melonDS fork)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "WatermelonDS"
-      }
-    },
-    {
-      "id": "info.cemu.cemu",
-      "url": "https://github.com/sapphirerhodonite/cemu",
-      "author": "SapphireRhodonite",
-      "name": "Cemu (DS)",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "releaseTitleAsVersion": true,
-        "about": "Wii U emulator (dual-screen fork)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "nameOverride": "Cemu (DS)"
-    },
-    {
-      "id": "io.wip.pico8",
-      "url": "https://github.com/Macs75/pico8-android",
-      "author": "Macs75",
-      "name": "Pico8 Android",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "PICO-8 fantasy console frontend"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "rip.moth.cocoonshell",
-      "url": "https://github.com/inssekt/CocoonFE",
-      "author": "inssekt",
-      "name": "Cocoon FE",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "versionExtractionRegEx": "(b)eta-(.*)",
-        "matchGroupToUse": "$1$2",
-        "versionDetection": false,
-        "about": "Emulation frontend for handhelds"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.nendo.argosy",
-      "url": "https://github.com/rommapp/argosy-launcher",
-      "author": "rommapp",
-      "name": "Argosy",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "about": "ROM manager frontend for RomM"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.moonbench.bifrost",
-      "url": "https://github.com/Pollux-MoonBench/Bifrost",
-      "author": "Pollux-MoonBench",
-      "name": "Bifrost",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "System-level performance tweaks for Android handhelds"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "app.nanostack.pixelguide",
-      "url": "https://github.com/rexmont/Pixel-Guide-Android",
-      "author": "rexmont",
-      "name": "Pixel Guide Android",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Pixel art scaling and display guide"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "PixelGuide"
-      }
-    },
-    {
-      "id": "com.producdevity.emureadylite",
-      "url": "https://github.com/Producdevity/EmuReadyAppReleases",
-      "author": "Producdevity",
-      "name": "EmuReady Lite",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Emulation compatibility database"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "EmuReady Lite"
-      }
-    },
-    {
-      "id": "org.vita3k.emulator",
-      "url": "https://github.com/Vita3K/Vita3K-builds",
-      "author": "Vita3K",
-      "name": "Vita3K",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "verifyLatestTag": true,
-        "about": "PlayStation Vita emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "urlOverride": "https://vita3k.org"
-      }
-    },
-    {
-      "id": "xyz.blacksheep.mjolnir",
-      "url": "https://github.com/blacksheepmvp/mjolnir",
-      "author": "blacksheepmvp",
-      "name": "Mjolnir",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Home button router for dual-screen devices"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.esde.companion",
-      "url": "https://github.com/RobZombie9043/es-de-companion",
-      "author": "RobZombie9043",
-      "name": "ES-DE Companion",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "apkFilterRegEx": "ES-DE-Companion-v[\\d.]+\\.apk$",
-        "about": "ES-DE dual-screen companion"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "jr.brian.home",
-      "url": "https://github.com/BrianJr03/Jarngreipr",
-      "author": "BrianJr03",
-      "name": "Jarngreipr",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "verifyLatestTag": true,
-        "apkFilterRegEx": "jarngreipr-[\\d.]+\\.apk$",
-        "about": "Dual-screen Android launcher"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.iisulauncher",
-      "url": "https://github.com/iisu-network/iiSU",
-      "author": "iisu-network",
-      "name": "iiSU",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "useVersionCodeAsOSVersion": true,
-        "appName": "iiSU",
-        "about": "Visuals-first emulation frontend"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "iiSU",
-        "urlOverride": "https://iisu.network"
-      }
-    },
-    {
-      "id": "it.ottaviomiele.chd",
-      "url": "https://github.com/Ottavio97/CHDroid",
-      "author": "Ottavio97",
-      "name": "CHDroid",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "appName": "CHDroid",
-        "about": "CHD file converter for Android"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "CHDroid"
-      }
-    },
-    {
-      "id": "com.izzy2lost.x1box",
-      "url": "https://github.com/izzy2lost/xemu",
-      "author": "izzy2lost",
-      "name": "Xemu Android",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "appName": "X1 BOX",
-        "about": "Original Xbox emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "X1 BOX"
-      }
-    },
-    {
-      "id": "com.rfandango.haku_x",
-      "url": "https://github.com/rfandango/hakuX",
-      "author": "rfandango",
-      "name": "Hakux",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Original Xbox emulator (Adreno fork)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.emulnk",
-      "url": "https://github.com/EmuLnk/emulnk",
-      "author": "EmuLnk",
-      "name": "Emulnk",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "about": "Live game dashboard for a second screen"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "dev.cannoli.scorza",
-      "url": "https://github.com/CannoliHQ/cannoli",
-      "author": "CannoliHQ",
-      "name": "Cannoli",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "about": "Retro frontend with built-in cores"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.aure.clustertune",
-      "url": "https://github.com/AurelioB/cluster-tune",
-      "author": "AurelioB",
-      "name": "Cluster Tune",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "CPU and GPU frequency tuner for handhelds"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.k2.consolelauncher",
-      "url": "https://github.com/likeich/console-launcher",
-      "author": "likeich",
-      "name": "Console Launcher",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "about": "Console-style launcher and frontend"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.neogamelab.neostation",
-      "url": "https://github.com/misobadev/neostation-frontend",
-      "author": "misoba",
-      "name": "NeoStation",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "verifyLatestTag": true,
-        "about": "Multi-platform emulation frontend"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub",
-      "meta": {
-        "urlOverride": "https://neostation.dev"
-      }
-    },
-    {
-      "id": "com.retrohrai.launcher",
-      "url": "https://github.com/retrohrai/Releases",
-      "author": "retrohrai",
-      "name": "RetroHrai",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Retro game launcher"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "xyz.aethersx2.tturnip",
-      "url": "https://github.com/nckstwrt/NetherSX2-Turnip",
-      "author": "nckstwrt",
-      "name": "NetherSX2-Turnip",
-      "preferredApkIndex": 1,
-      "additionalSettings": {
-        "about": "PlayStation 2 emulator (Turnip driver build)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.raofflineproxy",
-      "url": "https://github.com/misantronic/RAOfflineProxy",
-      "author": "misantronic",
-      "name": "RAOfflineProxy",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Offline RetroAchievements proxy"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.armsx2",
-      "url": "https://github.com/ARMSX2/ARMSX2",
-      "author": "ARMSX2",
-      "name": "ARMSX2",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "verifyLatestTag": true,
-        "about": "PlayStation 2 emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.armsx2.nightly",
-      "url": "https://github.com/ARMSX2/ARMSX2",
-      "author": "ARMSX2",
-      "name": "ARMSX2 Nightly",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "fallbackToOlderReleases": false,
-        "filterReleaseTitlesByRegEx": "nightly",
-        "apkFilterRegEx": "Android-arm64\\.apk$",
-        "appName": "ARMSX2 Nightly",
-        "about": "PlayStation 2 emulator (nightly builds)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "excludeFromExport": true
-      }
-    },
-    {
-      "id": "org.citron.citron_emu",
-      "url": "https://git.mythrax-rs.org/Citron-NEO/emulator",
-      "author": "Citron-NEO",
-      "name": "Citron Neo",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "apkFilterRegEx": "app-mainline-release\\.apk$|android\\.apk$",
-        "appName": "Citron Neo",
-        "about": "Nintendo Switch emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "Codeberg",
-      "meta": {
-        "nameOverride": "Citron Neo"
-      }
-    },
-    {
-      "id": "pup.app.mimir",
-      "url": "https://github.com/ItsRetroPup/Mimir",
-      "author": "ItsRetroPup",
-      "name": "Mimir",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "On-device ROM library organizer"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "io.navivani.swiff",
-      "url": "https://github.com/NaviVani-dev/Swiff",
-      "author": "NaviVani",
-      "name": "Swiff",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "verifyLatestTag": true,
-        "about": "Flash game player for Android"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.androosio.thortune",
-      "url": "https://github.com/androosio/thortune",
-      "author": "androosio",
-      "name": "ThorTune",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "AYN Thor handheld system tweaks"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "excludeFromExport": true
-      }
-    },
-    {
-      "id": "com.kei.pulse",
-      "url": "https://github.com/keiretrogaming/pulse",
-      "author": "keiretrogaming",
-      "name": "Pulse",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Performance tuner with frame-rate targeting"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "xendroid.compose",
-      "url": "https://github.com/rfandango/XenDroid",
-      "author": "rfandango",
-      "name": "Xendroid",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Xbox 360 emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.nanodata.armsx",
-      "url": "https://github.com/ARMSX2/ARMSX1",
-      "author": "ARMSX2",
-      "name": "ARMSX1",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "PlayStation 1 emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.armsx3",
-      "url": "https://github.com/ARMSX2/ARMSX3",
-      "author": "ARMSX2",
-      "name": "ARMSX3",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "PlayStation 3 emulator (RPCS3 port)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "emu.x360mobile.com",
-      "url": "https://github.com/Ashnar2602/X360-Mobile---OFFICIAL",
-      "author": "Ashnar2602",
-      "name": "X360 Mobile",
-      "preferredApkIndex": 1,
-      "additionalSettings": {
-        "about": "Xbox 360 emulator (experimental)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "io.github.gopher64.gopher64",
-      "url": "https://github.com/gopher64/gopher64",
-      "author": "gopher64",
-      "name": "Gopher64",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Nintendo 64 emulator"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "local.nova.diagnostic",
-      "url": "https://github.com/pippopapera/nova-display-calibration",
-      "author": "pippopapera",
-      "name": "Nova Display Calibration",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Display calibration for Retroid Pocket Nova"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.med.sleepmanager",
-      "url": "https://github.com/Baggio94/SleepManager",
-      "author": "Baggio94",
-      "name": "Sleepmanager",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Sleep and wake manager for handhelds"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.droiddeck.launcher",
-      "url": "https://github.com/Droid-Deck/DroidDeck",
-      "author": "Droid-Deck",
-      "name": "Droiddeck",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Steam client with Proton for Android"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "org.tvp.kirikiri2_yuri_debloated_10309",
-      "url": "https://github.com/enaix/Kirikiroid2-debloated",
-      "author": "enaix",
-      "name": "Kirikiroid2-debloated",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "apkFilterRegEx": "yuri.*\\.apk$",
-        "about": "KiriKiri visual novel engine player (debloated Yuri build)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.quiverlauncher.app",
-      "url": "https://github.com/tgeorgiadis/quiver-launcher",
-      "author": "tgeorgiadis",
-      "name": "Quiver Launcher",
-      "preferredApkIndex": 0,
-      "additionalSettings": {},
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.twinlore.app",
-      "url": "https://github.com/alpha-minus/game-twin",
-      "author": "alpha-minus",
-      "name": "Game Twin",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Game-aware companion for guides, maps, and checklists"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.ruby.wavelauncher",
-      "url": "https://github.com/WaveLauncher/WaveLauncher",
-      "author": "Ruby",
-      "name": "Wave Launcher",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "XMB-style frontend for games, media and trophies"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.zneko.launcher",
-      "url": "https://github.com/zneko-org/zneko-launcher",
-      "author": "zneko-org",
-      "name": "ZNeko Launcher",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Game launcher frontend"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "fyi.slot.konkr",
-      "url": "https://github.com/Baggio94/slot-for-android",
-      "author": "Baggio94",
-      "name": "SLOT.",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Handheld launcher with bundled RetroArch cores"
-      },
-      "categories": [
-        "Frontend"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
       "id": "446453900",
       "url": "https://github.com/bmdhacks/malisx2",
       "author": "bmdhacks",
@@ -1650,94 +1709,35 @@
       "overrideSource": "GitHub"
     },
     {
-      "id": "dev.lemon.lemon_emulator",
-      "url": "https://github.com/Ghael-V/Lemon-Project",
-      "author": "Ghael-V",
-      "name": "Lemon",
+      "id": "994078275",
+      "url": "https://github.com/MrPurple666/purple-turnip",
+      "author": "MrPurple666",
+      "name": "Mr. Purple Turnip Drivers",
       "preferredApkIndex": 0,
       "additionalSettings": {
-        "apkFilterRegEx": "standard\\.apk$",
-        "about": "Nintendo Switch emulator for Adreno GPUs"
+        "trackOnly": true,
+        "appName": "Mr. Purple Turnip Drivers",
+        "about": "Custom Turnip GPU drivers"
       },
       "categories": [
-        "Emulator"
+        "Track Only"
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
     },
     {
-      "id": "dev.igawa6.edenduo",
-      "url": "https://github.com/igawa6/eden-duo",
-      "author": "igawa6",
-      "name": "Eden Duo",
+      "id": "904332840",
+      "url": "https://github.com/RJNY/Obtainium-Emulation-Pack",
+      "author": "RJNY",
+      "name": "Obtainium Emulation Pack",
       "preferredApkIndex": 0,
       "additionalSettings": {
-        "about": "Nintendo Switch emulator (dual-screen fork)"
+        "trackOnly": true,
+        "appName": "Obtainium Emulation Pack",
+        "about": "Curated emulator and handheld app configs"
       },
       "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "org.vita3k.emulator",
-      "url": "https://github.com/nckstwrt/Vita3K-Plus",
-      "author": "nckstwrt",
-      "name": "Vita3K Plus",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "PlayStation Vita emulator (compatibility fork)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "excludeFromExport": true
-      }
-    },
-    {
-      "id": "org.retroshelf.app",
-      "url": "https://github.com/retroshelf-org/android",
-      "author": "retroshelf-org",
-      "name": "retroshelf",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Logs emulator sessions and uploads them to a retroshelf profile"
-      },
-      "categories": [
-        "Utilities"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "urlOverride": "https://www.retroshelf.org"
-      }
-    },
-    {
-      "id": "com.joeysretro.joey64",
-      "url": "https://github.com/JoeysRetroHandhelds/Joey64",
-      "author": "JoeysRetroHandhelds",
-      "name": "Joey64",
-      "preferredApkIndex": 0,
-      "additionalSettings": {},
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "dev.nxnative.android.peanuts",
-      "url": "https://github.com/igawa6/peanuts-native",
-      "author": "igawa6",
-      "name": "Peanuts Native",
-      "preferredApkIndex": 0,
-      "additionalSettings": {},
-      "categories": [
-        "Emulator"
+        "Track Only"
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
