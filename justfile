@@ -29,7 +29,7 @@ release *args:
 validate:
     @python scripts/validate-json.py src/applications.json
 
-# Normalize key order and add missing defaults in applications.json
+# Sort by category and name, order keys and backfill defaults
 [group('Formatting')]
 normalize:
     @python scripts/normalize-json.py src/applications.json

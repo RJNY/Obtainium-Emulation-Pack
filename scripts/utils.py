@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from constants import OBTAINIUM_SCHEME, REDIRECT_URL, SETTINGS_SCHEMA, SOURCE_HOST_MAP
+from constants import CATEGORIES, OBTAINIUM_SCHEME, REDIRECT_URL, SETTINGS_SCHEMA, SOURCE_HOST_MAP
 
 
 def load_dotenv() -> None:
@@ -43,6 +43,14 @@ def detect_source_from_url(url: str) -> str | None:
 
 def should_include_app(app: dict[str, Any]) -> bool:
     return not app.get("meta", {}).get("excludeFromExport", False)
+
+
+def app_sort_key(app: dict[str, Any]) -> tuple[int, str]:
+    """Sort by the first category in menu order, then by name."""
+    categories = app.get("categories") or []
+    category = categories[0] if categories else ""
+    rank = CATEGORIES.index(category) if category in CATEGORIES else len(CATEGORIES)
+    return rank, app.get("name", "").casefold()
 
 
 def get_display_name(app: dict[str, Any]) -> str:

@@ -11,6 +11,15 @@ OBTAINIUM_SCHEME = "obtainium://app/"
 
 GITHUB_NOREPLY_SUFFIX = "@users.noreply.github.com"
 
+CATEGORIES = [
+    "Emulator",
+    "Frontend",
+    "Utilities",
+    "PC Emulation",
+    "Streaming",
+    "Track Only",
+]
+
 # Valid overrideSource values (runtime type names from Obtainium)
 VALID_SOURCES = {
     "GitHub",
