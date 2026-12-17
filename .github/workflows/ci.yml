@@ -42,6 +42,11 @@ jobs:
             exit 1
           fi
 
+      - name: Lint
+        run: |
+          pip install --quiet -r requirements-dev.txt
+          ruff check scripts tests
+
       - name: Unit tests
         run: python -m unittest discover -s tests -t .
 

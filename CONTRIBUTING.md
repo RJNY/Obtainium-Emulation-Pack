@@ -41,6 +41,7 @@ scripts/
   process-test-results.py        # Processes scheduled test results, manages GitHub issues
   release.py                     # Writes release notes into an annotated tag and pushes it
 tests/                           # Offline unit tests (stdlib unittest): `just unit`
+requirements-dev.txt             # Pinned ruff version for `just lint` and CI (dev only; the scripts need nothing)
 pages/
   header.md                      # README header/intro
   faq.md                         # FAQ section
@@ -153,12 +154,13 @@ If a site genuinely requires something different, set `requestHeader` on that on
 Pull requests and pushes to `main` are checked by GitHub Actions (`ci.yml`, single job):
 
 1. **Generated-file guard** (PRs only) - fails if the PR edits `README.md` or `pages/table.md`
-2. **Unit tests** - offline tests for the scripts in `tests/`
-3. **Validate** - structural checks, regex syntax, source types
-4. **Test** - verifies all app configs resolve to real APKs
-5. **Generate** - normalizes, generates the README preview, builds the release JSON
-6. **Upload release JSON** - attaches `obtainium-emulation-pack-latest.json` to the workflow run as an artifact (kept 7 days), so reviewers can import a PR's pack without building it
-7. **Normalize check** - fails if any file in `src/apps/` is not normalized or not named after its app
+2. **Lint** - `ruff check` on `scripts/` and `tests/`, at the version pinned in `requirements-dev.txt`
+3. **Unit tests** - offline tests for the scripts in `tests/`
+4. **Validate** - structural checks, regex syntax, source types
+5. **Test** - verifies all app configs resolve to real APKs
+6. **Generate** - normalizes, generates the README preview, builds the release JSON
+7. **Upload release JSON** - attaches `obtainium-emulation-pack-latest.json` to the workflow run as an artifact (kept 7 days), so reviewers can import a PR's pack without building it
+8. **Normalize check** - fails if any file in `src/apps/` is not normalized or not named after its app
 
 All steps must pass before merging.
 
@@ -207,6 +209,7 @@ Run `just` to see all available commands. Recipes with `*args` accept `-h` for h
 | `just test AppName`           | Live-test a single app by name (partial match)              |
 | `just test --verbose --apks`   | Live-test all apps with full APK URL details                |
 | `just unit`                   | Run the offline unit tests for the scripts (`tests/`)       |
+| `just lint`                   | Lint `scripts/` and `tests/` with the pinned ruff version   |
 | `just test-cron`              | Dry-run the scheduled test workflow (no issues created)     |
 | `just generate`               | Generate all output files (README preview, release JSON)    |
 | `just generate readme`        | Preview the README in `out/README.md`                       |

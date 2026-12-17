@@ -34,6 +34,24 @@ validate:
 normalize:
     @python scripts/normalize-json.py
 
+# Lint the scripts and tests with the ruff version pinned in requirements-dev.txt
+[group('Formatting')]
+lint:
+    #!/usr/bin/env sh
+    pinned="$(grep '^ruff==' requirements-dev.txt)"
+    if command -v uvx >/dev/null 2>&1; then
+        exec uvx --from "$pinned" ruff check scripts tests
+    fi
+    if ! command -v ruff >/dev/null 2>&1; then
+        echo "ruff not found. Install the pinned version with: pip install -r requirements-dev.txt"
+        exit 1
+    fi
+    installed="ruff==$(ruff --version | cut -d' ' -f2)"
+    if [ "$installed" != "$pinned" ]; then
+        echo "Warning: you have $installed but CI uses $pinned. Results may differ. To match: pip install -r requirements-dev.txt"
+    fi
+    ruff check scripts tests
+
 # Run the offline unit tests for the scripts
 [group('Formatting')]
 unit:
