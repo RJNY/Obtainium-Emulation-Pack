@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Check the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$TAG" origin/main; then
+            echo "$TAG does not point at a commit on main. Delete the tag and release from main."
+            exit 1
+          fi
+
+      - name: Read release notes from the tag
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git cat-file -t "$TAG")" != "tag" ]; then
+            echo "$TAG is a lightweight tag. Create it with 'just release', which writes the notes into an annotated tag."
+            exit 1
+          fi
+          git tag -l --format='%(contents)' "$TAG" > "$RUNNER_TEMP/notes.md"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+
+      - name: Validate
+        run: python scripts/validate-json.py
+
+      - name: Build release JSON
+        run: |
+          python scripts/minify-json.py
+          cp obtainium-emulation-pack-latest.json "obtainium-emulation-pack-$TAG.json"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(tr -d '[:space:]' < "$RUNNER_TEMP/notes.md")" = "$TAG" ]; then
+            notes=(--generate-notes)
+          else
+            notes=(--notes-file "$RUNNER_TEMP/notes.md")
+          fi
+          gh release create "$TAG" --verify-tag --title "$TAG" "${notes[@]}" \
+            "obtainium-emulation-pack-$TAG.json" \
+            obtainium-emulation-pack-latest.json

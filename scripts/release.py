@@ -1,19 +1,14 @@
-"""Create a GitHub release with tagged JSON artifacts.
-
-Expects `just build` to have already been run. This script only handles
-the publish side: tagging, pushing, and creating the GitHub release.
+"""Tag a release. The release.yml workflow builds the JSON and publishes the GitHub release from the tag.
 
 Workflow:
   1. Prompt for version (suggests next based on latest tag)
   2. Detect changed apps since last tag
   3. Generate release notes with summary + app update table
   4. Open in $EDITOR for final edits
-  5. Copy the minified JSON to a versioned filename
-  6. Create git tag, push, and create GitHub release
+  5. Push an annotated tag whose message is the release notes
 
 Usage:
-  just build            # build artifacts first
-  just release          # then publish
+  just release
 
 Requires: gh (GitHub CLI), git, python3
 """
@@ -40,9 +35,13 @@ from utils import (
     in_pack_marker,
     load_dotenv,
     make_obtainium_link,
+    should_include_app,
 )
 
-RELEASES_URL = "https://github.com/RJNY/Obtainium-Emulation-Pack/releases/tag"
+REPO_SLUG = "RJNY/Obtainium-Emulation-Pack"
+REPO_URL = f"https://github.com/{REPO_SLUG}"
+RELEASES_URL = f"{REPO_URL}/releases/tag"
+RELEASE_WORKFLOW_URL = f"{REPO_URL}/actions/workflows/release.yml"
 RELEASE_BRANCH = "main"
 README_WORKFLOW = "readme.yml"
 
@@ -383,7 +382,7 @@ def load_commit_logins(since_tag: str | None) -> dict[str, str]:
     result = run(
         [
             "gh", "api",
-            f"repos/RJNY/Obtainium-Emulation-Pack/compare/{since_tag}...HEAD",
+            f"repos/{REPO_SLUG}/compare/{since_tag}...HEAD",
             "--jq", r'.commits[] | [.sha, (.author.login // "")] | @tsv',
         ],
         capture=True,
@@ -441,7 +440,7 @@ def summary_line(sha: str, name: str, email: str, subject: str, logins: dict[str
         credit = f"{credit} #{pull}"
     else:
         short = sha[:7]
-        credit = f"{credit} [{short}](https://github.com/RJNY/Obtainium-Emulation-Pack/commit/{sha})"
+        credit = f"{credit} [{short}]({REPO_URL}/commit/{sha})"
     return f"- {subject} | {credit}"
 
 
@@ -504,56 +503,33 @@ def edit_release_notes(notes: str) -> str:
     return edited
 
 
-def check_working_tree_clean() -> bool:
-    result = run(["git", "status", "--porcelain"], capture=True)
-    return result.stdout.strip() == ""
+def check_tracked_files_clean() -> None:
+    result = run(["git", "status", "--porcelain", "--untracked-files=no"], capture=True)
+    if result.stdout.strip():
+        print("Error: Commit or stash your changes first. CI builds the release from the tagged commit.")
+        sys.exit(1)
 
 
-def create_versioned_copies(version: str) -> list[Path]:
-    copies: list[Path] = []
+def check_head_pushed() -> None:
+    head = run(["git", "rev-parse", "HEAD"], capture=True).stdout.strip()
+    remote = run(["git", "rev-parse", f"origin/{RELEASE_BRANCH}"], capture=True).stdout.strip()
+    if head != remote:
+        print(f"Error: HEAD is not origin/{RELEASE_BRANCH}. Push {RELEASE_BRANCH} first so the tag points at a published commit.")
+        sys.exit(1)
 
-    versioned = REPO_ROOT / f"obtainium-emulation-pack-{version}.json"
-    shutil.copy2(PACK_JSON, versioned)
-    copies.append(versioned)
-    return copies
 
-
-def create_tag(version: str) -> None:
+def create_tag(version: str, notes: str) -> None:
+    """The tag message carries the notes to release.yml. An empty-notes release uses the version as its message."""
     print(f"Creating tag {version}...")
-    run(["git", "tag", version])
+    with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
+        f.write(notes or version)
+        notes_path = f.name
+    try:
+        run(["git", "tag", "--annotate", "--cleanup=verbatim", "--file", notes_path, version])
+    finally:
+        Path(notes_path).unlink(missing_ok=True)
     print(f"Pushing tag {version} to origin...")
     run(["git", "push", "origin", version])
-
-
-def create_github_release(version: str, notes: str, assets: list[Path]) -> None:
-    cmd = ["gh", "release", "create", version]
-
-    if notes:
-        cmd += ["--notes", notes]
-    else:
-        cmd += ["--generate-notes"]
-
-    cmd += ["--title", version]
-
-    for asset in assets:
-        cmd.append(str(asset))
-
-    print(f"Creating GitHub release {version}...")
-    run(cmd)
-
-
-def cleanup(files: list[Path]) -> None:
-    for f in files:
-        f.unlink(missing_ok=True)
-
-
-def get_app_count(json_path: Path) -> int:
-    try:
-        with open(json_path) as f:
-            data = json.load(f)
-        return len(data.get("apps", []))
-    except Exception:
-        return 0
 
 
 def main() -> None:
@@ -646,7 +622,7 @@ def main() -> None:
             notes = edit_release_notes(notes)
 
     if not notes.strip():
-        print("Warning: Release notes are empty. Using auto-generated notes.")
+        print("Warning: Release notes are empty. CI will use GitHub's auto-generated notes.")
         notes = ""
 
     if args.dry_run:
@@ -656,22 +632,17 @@ def main() -> None:
         print(f"  Latest tag:  {latest or '(none)'}")
         print()
         print("  Would run:")
-        print(f"    1. git tag {version}")
+        print(f"    1. git tag --annotate {version} (message: the release notes)")
         print(f"    2. git push origin {version}")
-        print(f"    3. gh release create {version} --title {version} <assets>")
+        print(f"    3. release.yml builds the JSON and publishes {version}")
         print()
-        print("  Assets:")
+        print("  Assets (built by CI):")
         print(f"    - obtainium-emulation-pack-{version}.json")
         print(f"    - {PACK_JSON.name}")
         print()
         return
 
-    if not PACK_JSON.exists():
-        print(f"Error: Expected artifact not found: {PACK_JSON}")
-        print("Run `just generate json` first.")
-        sys.exit(1)
-
-    app_count = get_app_count(PACK_JSON)
+    app_count = sum(should_include_app(app) for app in new_apps.values())
 
     print()
     print(f"Version:  {version}")
@@ -688,24 +659,14 @@ def main() -> None:
         print("Aborted.")
         sys.exit(0)
 
-    if not check_working_tree_clean():
-        print()
-        print("Working tree has changes. Committing...")
-        run(["git", "add", "-A"])
-        run(["git", "commit", "-m", f"release: {version}"])
-        run(["git", "push"])
+    check_tracked_files_clean()
+    check_head_pushed()
+    create_tag(version, notes)
 
-    versioned_copies = create_versioned_copies(version)
-
-    try:
-        create_tag(version)
-        create_github_release(version, notes, [*versioned_copies, PACK_JSON])
-
-        print()
-        print(f"Release {version} created successfully!")
-        print(f"{RELEASES_URL}/{version}")
-    finally:
-        cleanup(versioned_copies)
+    print()
+    print(f"Tag {version} pushed. release.yml is building and publishing it:")
+    print(f"  {RELEASE_WORKFLOW_URL}")
+    print(f"  {RELEASES_URL}/{version} (once the workflow finishes)")
 
 
 if __name__ == "__main__":

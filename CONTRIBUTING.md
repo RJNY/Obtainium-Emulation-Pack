@@ -39,7 +39,7 @@ scripts/
   minify-json.py                 # Creates the release JSON
   normalize-json.py              # Order keys, drop default fields, name files after their apps
   process-test-results.py        # Processes scheduled test results, manages GitHub issues
-  release.py                     # Automated release workflow (tag, push, gh release)
+  release.py                     # Writes release notes into an annotated tag and pushes it
 tests/                           # Offline unit tests (stdlib unittest): `just unit`
 pages/
   header.md                      # README header/intro
@@ -212,7 +212,7 @@ Run `just` to see all available commands. Recipes with `*args` accept `-h` for h
 | `just generate readme`        | Preview the README in `out/README.md`                       |
 | `just generate json`          | Generate the release JSON only                              |
 | `just build`                  | Unit tests, validate, normalize, preview README, build JSON |
-| `just release`                | Tag, push, and create a GitHub release                      |
+| `just release`                | Tag a release; `release.yml` builds and publishes it        |
 
 ## Meta Field Reference
 

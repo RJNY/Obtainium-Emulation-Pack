@@ -19,9 +19,9 @@ package-id *args:
 [group('Release')]
 build: unit validate normalize generate
 
-# Tag, push, and create a GitHub release
+# Tag a release; the release.yml workflow builds and publishes it
 [group('Release')]
-release *args: _generate-json
+release *args:
     @python scripts/release.py {{ args }}
 
 # Validate app files for errors (structure, regex syntax, source types)
