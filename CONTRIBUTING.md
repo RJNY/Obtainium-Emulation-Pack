@@ -43,7 +43,7 @@ pages/
   table.md                       # Generated - app tables (do not edit)
   faq.md                         # FAQ section
   footer.md                      # Short section linking here (stitched into README)
-obtainium-emulation-pack-latest.json           # Release JSON
+obtainium-emulation-pack-latest.json           # Release JSON - built locally, not committed (gitignored)
 ```
 
 ## Adding a New Application
@@ -148,9 +148,16 @@ Pull requests and pushes to `main` are checked by GitHub Actions (`ci.yml`, sing
 1. **Validate** - structural checks, regex syntax, source types
 2. **Test** - verifies all app configs resolve to real APKs
 3. **Generate** - normalizes, generates README, builds the release JSON
-4. **Diff check** - fails if generated files are out of date
+4. **Upload release JSON** - attaches `obtainium-emulation-pack-latest.json` to the workflow run as an artifact (kept 7 days), so reviewers can import a PR's pack without building it
+5. **Diff check** - fails if generated files are out of date
 
 All steps must pass before merging.
+
+### The release JSON is not committed
+
+`obtainium-emulation-pack-latest.json` is a build output. It is gitignored and published as an asset on each GitHub release, so the newest pack is always at `https://github.com/RJNY/Obtainium-Emulation-Pack/releases/latest/download/obtainium-emulation-pack-latest.json`. Don't commit it.
+
+If your branch is older than this change, merging `main` gives you a one-time modify/delete conflict on that file. Resolve it with `git rm obtainium-emulation-pack-latest.json`.
 
 ### Scheduled tests
 
@@ -161,7 +168,6 @@ A separate workflow (`scheduled-test.yml`) runs daily at ~6 AM Central. It live-
 Before committing, run `just build`, then verify:
 
 - [ ] `just test` passes (all app configs resolve to downloadable APKs)
-- [ ] `obtainium-emulation-pack-latest.json` has been updated
 - [ ] `README.md` has been updated
 - [ ] The README table shows a friendly application name (use `nameOverride` if not)
 - [ ] The README table links to the correct homepage (use `urlOverride` if not)
