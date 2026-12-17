@@ -1,0 +1,16 @@
+{
+  "id": "com.flycast.emulator",
+  "url": "https://github.com/flyinghead/flycast",
+  "author": "flyinghead",
+  "name": "Flycast",
+  "additionalSettings": {
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "about": "Dreamcast, NAOMI, and Atomiswave emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

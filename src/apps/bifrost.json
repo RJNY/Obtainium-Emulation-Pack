@@ -1,0 +1,13 @@
+{
+  "id": "com.moonbench.bifrost",
+  "url": "https://github.com/Pollux-MoonBench/Bifrost",
+  "author": "Pollux-MoonBench",
+  "name": "Bifrost",
+  "additionalSettings": {
+    "about": "System-level performance tweaks for Android handhelds"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

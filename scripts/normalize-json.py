@@ -1,77 +1,48 @@
 #!/usr/bin/env python3
-"""Sort by category and name, order keys and drop default-valued top-level fields in applications.json."""
+"""Order keys, drop default-valued top-level fields and name each file in src/apps/ after its app."""
 
-import json
 import sys
 from pathlib import Path
 from typing import Any
 
-from constants import SETTINGS_SCHEMA, SRC_FILE
-from utils import app_sort_key, order_app_keys, strip_app_field_defaults
-
-_SETTINGS_KEY_ORDER = list(SETTINGS_SCHEMA.keys())
+from pack import PackError, app_path, dump_json, load_app_files, normalize_app
 
 
-def _order_dict(d: dict[str, Any], key_order: list[str]) -> dict[str, Any]:
-    ordered: dict[str, Any] = {}
-    for key in key_order:
-        if key in d:
-            ordered[key] = d[key]
-    for key in d:
-        if key not in ordered:
-            ordered[key] = d[key]
-    return ordered
+def _rewrite(path: Path, app: dict[str, Any]) -> bool:
+    text = dump_json(normalize_app(app))
+    if path.read_text(encoding="utf-8") == text:
+        return False
+    path.write_text(text, encoding="utf-8")
+    print(f"Normalized {path.name}")
+    return True
 
 
-def normalize_app(app: dict) -> dict:
-    app = strip_app_field_defaults(app)
+def _rename(path: Path, app: dict[str, Any]) -> bool:
+    target = app_path(app, path.parent)
+    if target.name == path.name:
+        return False
+    if target.exists() and not target.samefile(path):
+        raise PackError(f"Cannot rename {path.name} to {target.name}: {target.name} already exists")
+    path.rename(target)
+    print(f"Renamed {path.name} to {target.name}")
+    return True
 
-    settings = app.get("additionalSettings")
-    if isinstance(settings, dict):
-        app["additionalSettings"] = _order_dict(settings, _SETTINGS_KEY_ORDER)
 
-    return order_app_keys(app)
-
-
-def normalize(input_path: str) -> int:
-    path = Path(input_path)
-    if not path.exists():
-        print(f"Error: {path} not found.")
+def normalize() -> int:
+    try:
+        app_files = load_app_files()
+        changes = 0
+        for path, app in app_files:
+            changes += _rewrite(path, app)
+            changes += _rename(path, app)
+    except PackError as e:
+        print(f"Error: {e}")
         return 1
 
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    apps = data.get("apps", [])
-    if not apps:
-        print("No apps found in file.")
-        return 1
-
-    changes = 0
-    for i, app in enumerate(apps):
-        normalized = normalize_app(app)
-
-        if list(app.keys()) != list(normalized.keys()) or app != normalized:
-            changes += 1
-
-        apps[i] = normalized
-
-    data["apps"] = sorted(apps, key=app_sort_key)
-    if data["apps"] != apps:
-        print(f"Sorted apps by category and name in {path}")
-
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-    if changes:
-        print(f"Normalized {changes} app(s) in {path}")
-    else:
-        print(f"All {len(apps)} apps already normalized")
-
+    if not changes:
+        print(f"All {len(app_files)} apps already normalized")
     return 0
 
 
 if __name__ == "__main__":
-    input_file = sys.argv[1] if len(sys.argv) > 1 else SRC_FILE
-    sys.exit(normalize(input_file))
+    sys.exit(normalize())

@@ -1,0 +1,16 @@
+{
+  "id": "com.producdevity.emureadylite",
+  "url": "https://github.com/Producdevity/EmuReadyAppReleases",
+  "author": "Producdevity",
+  "name": "EmuReady Lite",
+  "additionalSettings": {
+    "about": "Emulation compatibility database"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "EmuReady Lite"
+  }
+}

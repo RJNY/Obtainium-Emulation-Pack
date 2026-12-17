@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Interactive CLI to quickly add new apps to applications.json."""
+"""Interactive CLI to add a new app file to src/apps/."""
 
 import json
-import re
 import sys
-from pathlib import Path
 
 from constants import CATEGORIES
+from pack import PackError, app_path, load_apps, normalize_app, repo_relative, write_app
 from package_id import format_detection_message, resolve_package_id
-from utils import app_sort_key, detect_source_from_url, load_dotenv, strip_app_field_defaults
+from utils import detect_source_from_url, load_dotenv, parse_owner_repo
+
+REPO_SOURCES = {"GitHub", "GitLab", "Codeberg"}
 
 
-def extract_github_info(url: str) -> tuple[str, str] | None:
-    match = re.match(r"https?://github\.com/([^/]+)/([^/]+)", url)
-    if match:
-        return match.group(1), match.group(2)
-    return None
+def _guess_author_and_name(url: str, source: str) -> tuple[str, str]:
+    if source not in REPO_SOURCES:
+        return "", ""
+    try:
+        owner, repo, _ = parse_owner_repo(url)
+    except ValueError:
+        return "", ""
+    return owner, repo.replace("-", " ").replace("_", " ").title()
 
 
 def prompt(message: str, default: str = "") -> str:
@@ -38,16 +42,15 @@ def select_menu(title: str, choices: list[str], default: int = 0) -> str:
         return _select_menu_fallback(title, choices, default)
 
     try:
-        import curses
-
         return _select_menu_curses(title, choices, default)
     except Exception:
         return _select_menu_fallback(title, choices, default)
 
 
 def _select_menu_curses(title: str, choices: list[str], default: int = 0) -> str:
+    import curses
 
-    def menu(stdscr):
+    def menu(stdscr: "curses.window") -> str:
         curses.curs_set(0)
         current = default
 
@@ -76,8 +79,6 @@ def _select_menu_curses(title: str, choices: list[str], default: int = 0) -> str
                 return choices[current]
             elif key == 27:
                 return choices[default]
-
-    import curses
 
     return curses.wrapper(menu)
 
@@ -125,7 +126,7 @@ def generate_app_entry(
     if app_name_override:
         settings["appName"] = app_name_override
 
-    app = strip_app_field_defaults({
+    app = {
         "id": app_id,
         "url": url,
         "author": author,
@@ -135,7 +136,7 @@ def generate_app_entry(
         "categories": categories,
         "allowIdChange": allow_id_change,
         "overrideSource": source,
-    })
+    }
 
     meta = {}
     if readme_only:
@@ -149,10 +150,16 @@ def generate_app_entry(
     if meta:
         app["meta"] = meta
 
-    return app
+    return normalize_app(app)
 
 
 def main() -> int:
+    try:
+        existing_apps = load_apps()
+    except PackError as e:
+        print(f"Error: {e}")
+        return 1
+
     print("=" * 50)
     print("  Add New App to Obtainium Emulation Pack")
     print("=" * 50)
@@ -168,12 +175,8 @@ def main() -> int:
     else:
         source = prompt("Source type", "GitHub")
 
-    author = ""
-    name = ""
-    github_info = extract_github_info(url)
-    if github_info:
-        author, repo_name = github_info
-        name = repo_name.replace("-", " ").replace("_", " ").title()
+    author, name = _guess_author_and_name(url, source)
+    if author:
         print(f"  Detected author: {author}")
         print(f"  Detected name: {name}")
 
@@ -213,7 +216,7 @@ def main() -> int:
         "App name override - leave blank to skip (sets display name in both Obtainium & README): "
     ).strip()
     if app_name_override:
-        print(f"  Will set additionalSettings.appName and meta.nameOverride")
+        print("  Will set additionalSettings.appName and meta.nameOverride")
 
     url_override = input("Homepage URL override - leave blank to skip: ").strip()
 
@@ -237,36 +240,26 @@ def main() -> int:
     print("=" * 50)
     print(json.dumps(app_entry, indent=2))
 
-    if not prompt_yes_no("\nAdd this app to applications.json?", True):
+    app_file = app_path(app_entry)
+    if not prompt_yes_no(f"\nSave this app as {repo_relative(app_file)}?", True):
         print("Cancelled.")
         return 0
 
-    apps_file = Path("src/applications.json")
-    if not apps_file.exists():
-        print(f"Error: {apps_file} not found. Run from repo root.")
+    if app_file.exists():
+        print(f"\nError: {app_file.name} already exists. Set an app name override to pick a different file name.")
         return 1
 
-    with open(apps_file, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    existing_ids = {app["id"] for app in data.get("apps", [])}
+    existing_ids = {app["id"] for app in existing_apps}
     if app_id in existing_ids:
         print(f"\nWarning: App with ID '{app_id}' already exists!")
         if not prompt_yes_no("Add anyway?", False):
             print("Cancelled.")
             return 0
 
-    data["apps"].append(app_entry)
-    data["apps"].sort(key=app_sort_key)
-
-    with open(apps_file, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-    print(f"\nApp added to {apps_file}")
+    write_app(app_entry, app_file)
+    print(f"\nApp saved to {repo_relative(app_file)}")
 
     if prompt_yes_no("\nRun live test on this app?", True):
-        load_dotenv()
         from importlib import import_module
 
         test_mod = import_module("test-apps")
@@ -279,8 +272,9 @@ def main() -> int:
         print()
 
     print("Next steps:")
-    print("  1. Run 'just build' to regenerate all files")
-    print("  2. Review the diff before committing")
+    print("  1. Run 'just validate' to catch duplicate IDs and config errors")
+    print("  2. Optional: run 'just generate readme' and check the app's row in out/README.md")
+    print(f"  3. Commit {repo_relative(app_file)}")
 
     return 0
 

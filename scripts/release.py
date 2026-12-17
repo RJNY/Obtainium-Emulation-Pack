@@ -29,13 +29,18 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from constants import GITHUB_NOREPLY_SUFFIX
+from constants import APPS_DIR, GITHUB_NOREPLY_SUFFIX, LEGACY_APPS_FILE, PACK_JSON, REPO_ROOT
 from help_formatter import StyledHelpFormatter
-from utils import get_additional_settings, get_application_url, get_display_name, hydrate_app_fields, load_dotenv, make_obtainium_link, should_include_app
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
-PACK_JSON = REPO_ROOT / "obtainium-emulation-pack-latest.json"
-APPLICATIONS_JSON = REPO_ROOT / "src" / "applications.json"
+from pack import PackError, app_slug, load_apps, repo_relative
+from utils import (
+    get_additional_settings,
+    get_application_url,
+    get_display_name,
+    hydrate_app_fields,
+    in_pack_marker,
+    load_dotenv,
+    make_obtainium_link,
+)
 
 RELEASES_URL = "https://github.com/RJNY/Obtainium-Emulation-Pack/releases/tag"
 RELEASE_BRANCH = "main"
@@ -146,7 +151,7 @@ def prompt_version(latest: str | None) -> str:
     print(f"  [1] patch  - {suggestions['patch']}")
     print(f"  [2] minor  - {suggestions['minor']}")
     print(f"  [3] major  - {suggestions['major']}")
-    print(f"  [4] custom")
+    print("  [4] custom")
     print()
 
     while True:
@@ -169,28 +174,67 @@ def prompt_version(latest: str | None) -> str:
             print("Invalid choice. Enter 1, 2, 3, or 4.")
 
 
-def _app_key(app: dict[str, Any]) -> str:
-    """Compound key to distinguish apps that share an Android package ID."""
-    return f"{app['id']}::{app['url']}"
+def _read_files_at_ref(ref: str, paths: list[str]) -> list[bytes]:
+    """One git process for all files: a git show per app file took seconds."""
+    request = "".join(f"{ref}:{path}\n" for path in paths).encode()
+    output = subprocess.run(
+        ["git", "cat-file", "--batch"], input=request, capture_output=True, cwd=REPO_ROOT, check=True
+    ).stdout
+    contents = []
+    offset = 0
+    for path in paths:
+        header_end = output.index(b"\n", offset)
+        header = output[offset:header_end].split()
+        if header[-1] == b"missing":
+            raise PackError(f"cannot read {path} at {ref}")
+        size = int(header[2])
+        contents.append(output[header_end + 1 : header_end + 1 + size])
+        offset = header_end + 1 + size + 1
+    return contents
+
+
+def _read_json_files_at_ref(ref: str, paths: list[str]) -> list[Any]:
+    parsed = []
+    for path, content in zip(paths, _read_files_at_ref(ref, paths), strict=True):
+        try:
+            parsed.append(json.loads(content))
+        except json.JSONDecodeError as e:
+            raise PackError(f"{path} at {ref}: invalid JSON: {e}") from e
+    return parsed
+
+
+def _list_app_files_at_ref(ref: str) -> list[str]:
+    apps_dir = repo_relative(APPS_DIR)
+    result = run(["git", "ls-tree", "--name-only", f"{ref}:{apps_dir}"], capture=True, check=False)
+    if result.returncode != 0:
+        return []
+    return [f"{apps_dir}/{name}" for name in result.stdout.splitlines() if name.endswith(".json")]
+
+
+def _load_legacy_apps_at_ref(ref: str) -> list[dict[str, Any]]:
+    """Tags cut before the one-file-per-app split keep every app in src/applications.json."""
+    [legacy] = _read_json_files_at_ref(ref, [repo_relative(LEGACY_APPS_FILE)])
+    return legacy.get("apps", [])
+
+
+def _check_ref_exists(ref: str) -> None:
+    result = run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], capture=True, check=False)
+    if result.returncode != 0:
+        raise PackError(f"unknown git ref: {ref}")
 
 
 def load_apps_from_ref(ref: str) -> dict[str, dict[str, Any]]:
-    result = run(
-        ["git", "show", f"{ref}:src/applications.json"],
-        capture=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        return {}
-
-    data = json.loads(result.stdout)
-    return {_app_key(app): app for app in data.get("apps", [])}
+    _check_ref_exists(ref)
+    app_files = _list_app_files_at_ref(ref)
+    if app_files:
+        apps = _read_json_files_at_ref(ref, app_files)
+    else:
+        apps = _load_legacy_apps_at_ref(ref)
+    return {app_slug(app): app for app in apps}
 
 
-def load_apps_from_file() -> dict[str, dict[str, Any]]:
-    with open(APPLICATIONS_JSON, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return {_app_key(app): app for app in data.get("apps", [])}
+def load_apps_from_disk() -> dict[str, dict[str, Any]]:
+    return {app_slug(app): app for app in load_apps()}
 
 
 def normalize_app_for_comparison(app: dict[str, Any]) -> dict[str, Any]:
@@ -211,57 +255,53 @@ def diff_apps(
     added = [new_apps[k] for k in sorted(new_keys - old_keys)]
     removed = [old_apps[k] for k in sorted(old_keys - new_keys)]
 
-    changed = []
-    for k in sorted(old_keys & new_keys):
-        old_norm = normalize_app_for_comparison(old_apps[k])
-        new_norm = normalize_app_for_comparison(new_apps[k])
-        if json.dumps(old_norm, sort_keys=True) != json.dumps(new_norm, sort_keys=True):
-            changed.append(new_apps[k])
-
+    pairs = [(old_apps[k], new_apps[k]) for k in sorted(old_keys & new_keys)]
     added, moved, removed = pair_moved_apps(added, removed)
-    changed.extend(moved)
+    changed = [new for old, new in pairs + moved if _apps_differ(old, new)]
     return added, changed, removed
+
+
+def _apps_differ(old: dict[str, Any], new: dict[str, Any]) -> bool:
+    old_norm = normalize_app_for_comparison(old)
+    new_norm = normalize_app_for_comparison(new)
+    return json.dumps(old_norm, sort_keys=True) != json.dumps(new_norm, sort_keys=True)
 
 
 def pair_moved_apps(
     added: list[dict[str, Any]],
     removed: list[dict[str, Any]],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
-    """Treat a unique id, URL, or name match as one app that moved, not a remove plus an add."""
+) -> tuple[list[dict[str, Any]], list[tuple[dict[str, Any], dict[str, Any]]], list[dict[str, Any]]]:
+    """Pair a unique id, URL, or name match as one app that moved (old, new), not a remove plus an add."""
     added_left = list(added)
     removed_left = list(removed)
-    moved: list[dict[str, Any]] = []
+    moved: list[tuple[dict[str, Any], dict[str, Any]]] = []
     for field in ("id", "url", "name"):
         for old in list(removed_left):
             added_matches = [app for app in added_left if app.get(field) == old.get(field)]
             removed_matches = [app for app in removed_left if app.get(field) == old.get(field)]
             if len(added_matches) != 1 or len(removed_matches) != 1:
                 continue
-            moved.append(added_matches[0])
+            moved.append((old, added_matches[0]))
             added_left.remove(added_matches[0])
             removed_left.remove(old)
     return added_left, moved, removed_left
 
 
-def _make_ref_key(app: dict[str, Any]) -> str:
-    return get_display_name(app).lower().replace(" ", "-").replace("!", "").replace("(", "").replace(")", "")
-
-
 def make_app_table_row(app: dict[str, Any], change: str) -> str:
     name = get_display_name(app)
-    ref_key = _make_ref_key(app)
+    ref_key = app_slug(app)
     app_link = f"[{name}]({get_application_url(app)})"
     if change == "Removed":
         install = "-"
         in_pack = "-"
     else:
         install = f"[Add to Obtainium!][{ref_key}]"
-        in_pack = "✅" if should_include_app(app) else "-"
+        in_pack = in_pack_marker(app)
     return f"| {app_link} | {install} | {change} | {in_pack} |"
 
 
 def make_app_reference_link(app: dict[str, Any]) -> str:
-    ref_key = _make_ref_key(app)
+    ref_key = app_slug(app)
     obtainium_link = make_obtainium_link(app)
     return f"[{ref_key}]: {obtainium_link}"
 
@@ -468,7 +508,7 @@ def edit_release_notes(notes: str) -> str:
     print("Edit the notes, save, and close to continue.\n")
     subprocess.run([editor, tmp_path], check=True)
 
-    with open(tmp_path, "r") as f:
+    with open(tmp_path) as f:
         edited = f.read().strip()
     Path(tmp_path).unlink(missing_ok=True)
     return edited
@@ -519,7 +559,7 @@ def cleanup(files: list[Path]) -> None:
 
 def get_app_count(json_path: Path) -> int:
     try:
-        with open(json_path, "r") as f:
+        with open(json_path) as f:
             data = json.load(f)
         return len(data.get("apps", []))
     except Exception:
@@ -557,9 +597,12 @@ def main() -> None:
     load_dotenv()
     check_prerequisites()
 
-    check_on_main_branch()
-    check_readme_bot_idle()
-    pull_main()
+    if args.dry_run:
+        print("Dry run: skipping the main-branch, README-bot and pull checks.")
+    else:
+        check_on_main_branch()
+        check_readme_bot_idle()
+        pull_main()
 
     print("Fetching tags from remote...")
     run(["git", "fetch", "--tags"])
@@ -583,8 +626,12 @@ def main() -> None:
             sys.exit(1)
 
     print("\nDetecting app changes...")
-    old_apps = load_apps_from_ref(latest) if latest else {}
-    new_apps = load_apps_from_file()
+    try:
+        old_apps = load_apps_from_ref(latest) if latest else {}
+        new_apps = load_apps_from_disk()
+    except PackError as e:
+        print(f"Error: {e}")
+        sys.exit(1)
     added, changed, removed = diff_apps(old_apps, new_apps)
 
     print(f"  Added:   {len(added)}")

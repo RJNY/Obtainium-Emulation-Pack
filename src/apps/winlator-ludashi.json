@@ -1,0 +1,15 @@
+{
+  "id": "com.winlator.ludashi",
+  "url": "https://github.com/StevenMXZ/Winlator-Ludashi",
+  "author": "StevenMXZ",
+  "name": "Winlator-Ludashi",
+  "additionalSettings": {
+    "apkFilterRegEx": "bionic-vanilla|vanilla-bionic",
+    "about": "Winlator fork with Ludashi optimizations"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub"
+}

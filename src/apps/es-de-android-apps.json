@@ -1,0 +1,13 @@
+{
+  "id": "com.quantumsoul.esde_android",
+  "url": "https://github.com/BinaryQuantumSoul/esde_android_apps",
+  "author": "BinaryQuantumSoul",
+  "name": "ES-DE Android Apps",
+  "additionalSettings": {
+    "about": "Android app importer for ES-DE"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

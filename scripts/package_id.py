@@ -4,24 +4,18 @@
 from __future__ import annotations
 
 import argparse
-import json
-import os
 import re
-import ssl
 import struct
 import sys
 import zlib
 from dataclasses import dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 
-from constants import USER_AGENT
 from help_formatter import StyledHelpFormatter
-from utils import load_dotenv
+from http_client import fetch, fetch_json, github_headers
+from utils import load_dotenv, parse_owner_repo
 
-REQUEST_TIMEOUT = 30
 TREE_FETCH_TIMEOUT = 60
 MAX_SOURCE_FILES_TO_FETCH = 12
 MAX_APK_FULL_DOWNLOAD = 40 * 1024 * 1024
@@ -73,60 +67,8 @@ class PackageIdResult:
         return self.package_id is None and len(ids) > 1
 
 
-def _http_request(
-    url: str,
-    *,
-    headers: dict[str, str] | None = None,
-    timeout: int = REQUEST_TIMEOUT,
-    method: str | None = None,
-) -> tuple[bytes, dict[str, str]]:
-    hdrs = {"User-Agent": USER_AGENT}
-    if headers:
-        hdrs.update(headers)
-    req = Request(url, headers=hdrs, method=method)
-    ctx = ssl.create_default_context()
-    with urlopen(req, timeout=timeout, context=ctx) as resp:
-        body = resp.read()
-        resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-        return body, resp_headers
-
-
-def _http_json(url: str, headers: dict[str, str] | None = None) -> Any:
-    hdrs = {"Accept": "application/json"}
-    if headers:
-        hdrs.update(headers)
-    body, _ = _http_request(url, headers=hdrs)
-    return json.loads(body.decode("utf-8", errors="replace"))
-
-
-def _http_text(url: str, headers: dict[str, str] | None = None) -> str:
-    body, _ = _http_request(url, headers=headers)
-    return body.decode("utf-8", errors="replace")
-
-
 def _http_range(url: str, start: int, end: int) -> bytes:
-    body, _ = _http_request(
-        url,
-        headers={"Range": f"bytes={start}-{end}"},
-        timeout=TREE_FETCH_TIMEOUT,
-    )
-    return body
-
-
-def _github_headers() -> dict[str, str]:
-    headers = {"Accept": "application/vnd.github.v3+json"}
-    token = os.environ.get("GITHUB_TOKEN", "")
-    if token:
-        headers["Authorization"] = f"token {token}"
-    return headers
-
-
-def _parse_owner_repo(url: str) -> tuple[str, str, str]:
-    parsed = urlparse(url)
-    parts = [p for p in parsed.path.strip("/").split("/") if p]
-    if len(parts) < 2:
-        raise ValueError(f"Cannot parse owner/repo from: {url}")
-    return parts[0], parts[1], parsed.netloc.lower()
+    return fetch(url, headers={"Range": f"bytes={start}-{end}"}, timeout=TREE_FETCH_TIMEOUT).body
 
 
 def _is_valid_package_id(value: str) -> bool:
@@ -171,9 +113,7 @@ def _path_is_source_candidate(path: str) -> bool:
         return False
     if "/build/" in f"/{lower}/" or "/.gradle/" in f"/{lower}/":
         return False
-    if "generated" in parents or "intermediates" in parents:
-        return False
-    return True
+    return "generated" not in parents and "intermediates" not in parents
 
 
 def _rank_source_path(path: str) -> tuple[int, int, str]:
@@ -217,7 +157,7 @@ def _select_package_from_kinds(hits: list[tuple[str, str, str]]) -> str | None:
 def try_from_source_tree(url: str, source: str | None) -> PackageIdResult:
     errors: list[str] = []
     try:
-        owner, repo, host = _parse_owner_repo(url)
+        owner, repo, host = parse_owner_repo(url)
     except ValueError as exc:
         return PackageIdResult(None, (), (str(exc),))
 
@@ -243,7 +183,7 @@ def try_from_source_tree(url: str, source: str | None) -> PackageIdResult:
     for path in candidates:
         raw_url = f"{raw_base}/{path}"
         try:
-            text = _http_text(raw_url)
+            text = fetch(raw_url).text()
         except (HTTPError, URLError, TimeoutError, OSError) as exc:
             errors.append(f"fetch {path}: {exc}")
             continue
@@ -265,16 +205,16 @@ def try_from_source_tree(url: str, source: str | None) -> PackageIdResult:
 
 
 def _github_source_paths(owner: str, repo: str) -> tuple[list[str], str, str]:
-    headers = _github_headers()
-    meta = _http_json(
+    headers = github_headers()
+    meta = fetch_json(
         f"https://api.github.com/repos/{owner}/{repo}",
         headers=headers,
-    )
+    ).json()
     branch = meta.get("default_branch") or "main"
-    tree = _http_json(
+    tree = fetch_json(
         f"https://api.github.com/repos/{owner}/{repo}/git/trees/{branch}?recursive=1",
         headers=headers,
-    )
+    ).json()
     if tree.get("truncated"):
         raise ValueError("GitHub tree response truncated")
     paths = [
@@ -285,17 +225,17 @@ def _github_source_paths(owner: str, repo: str) -> tuple[list[str], str, str]:
 
 
 def _gitea_source_paths(host: str, owner: str, repo: str) -> tuple[list[str], str, str]:
-    meta = _http_json(f"https://{host}/api/v1/repos/{owner}/{repo}")
+    meta = fetch_json(f"https://{host}/api/v1/repos/{owner}/{repo}").json()
     branch = meta.get("default_branch") or "main"
-    branch_info = _http_json(
+    branch_info = fetch_json(
         f"https://{host}/api/v1/repos/{owner}/{repo}/branches/{branch}"
-    )
+    ).json()
     sha = branch_info.get("commit", {}).get("id")
     if not sha:
         raise ValueError(f"no commit sha for branch {branch}")
-    tree = _http_json(
+    tree = fetch_json(
         f"https://{host}/api/v1/repos/{owner}/{repo}/git/trees/{sha}?recursive=true"
-    )
+    ).json()
     paths = [item["path"] for item in tree.get("tree", []) if item.get("type") == "blob"]
     raw_base = f"https://{host}/{owner}/{repo}/raw/branch/{branch}"
     return paths, branch, raw_base
@@ -403,7 +343,7 @@ def extract_android_manifest_from_apk(apk_data: bytes) -> bytes:
 def extract_android_manifest_from_apk_url(url: str) -> bytes:
     size = _apk_content_length(url)
     if size is None:
-        body, _ = _http_request(url, timeout=TREE_FETCH_TIMEOUT)
+        body = fetch(url, timeout=TREE_FETCH_TIMEOUT).body
         if len(body) > MAX_APK_FULL_DOWNLOAD:
             raise ValueError(
                 f"APK too large for full download ({len(body)} bytes); need Range support"
@@ -426,7 +366,7 @@ def extract_android_manifest_from_apk_url(url: str) -> bytes:
 
 def _apk_content_length(url: str) -> int | None:
     try:
-        _body, headers = _http_request(url, method="HEAD", timeout=REQUEST_TIMEOUT)
+        headers = fetch(url, method="HEAD").headers
     except (HTTPError, URLError, TimeoutError, OSError):
         return None
     length = headers.get("content-length")
@@ -514,7 +454,7 @@ def _pick_apk_asset(assets: list[dict[str, Any]]) -> tuple[str, str] | None:
 def try_from_apk(url: str, source: str | None) -> PackageIdResult:
     errors: list[str] = []
     try:
-        owner, repo, host = _parse_owner_repo(url)
+        owner, repo, host = parse_owner_repo(url)
     except ValueError as exc:
         return PackageIdResult(None, (), (str(exc),))
 
@@ -541,11 +481,11 @@ def try_from_apk(url: str, source: str | None) -> PackageIdResult:
 
 
 def _latest_github_apk(owner: str, repo: str) -> tuple[str, str] | None:
-    headers = _github_headers()
-    releases = _http_json(
+    headers = github_headers()
+    releases = fetch_json(
         f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=20",
         headers=headers,
-    )
+    ).json()
     if not isinstance(releases, list):
         raise ValueError("unexpected GitHub releases payload")
     for release in releases:
@@ -558,9 +498,9 @@ def _latest_github_apk(owner: str, repo: str) -> tuple[str, str] | None:
 
 
 def _latest_gitea_apk(host: str, owner: str, repo: str) -> tuple[str, str] | None:
-    releases = _http_json(
+    releases = fetch_json(
         f"https://{host}/api/v1/repos/{owner}/{repo}/releases?limit=20"
-    )
+    ).json()
     if not isinstance(releases, list):
         raise ValueError("unexpected Gitea releases payload")
     for release in releases:

@@ -1,0 +1,24 @@
+{
+  "id": "gamehub.lite",
+  "url": "https://github.com/Producdevity/gamehub-lite",
+  "author": "Producdevity",
+  "name": "GameHub Lite (pre-release)",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "verifyLatestTag": true,
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "GameHub Lite (pre-release)",
+    "about": "Windows game launcher for Android (pre-release builds)"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "GameHub Lite (pre-release)",
+    "excludeFromExport": true
+  }
+}

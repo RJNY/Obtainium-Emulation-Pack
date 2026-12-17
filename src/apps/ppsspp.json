@@ -1,0 +1,19 @@
+{
+  "id": "org.ppsspp.ppsspp",
+  "url": "https://www.ppsspp.org/download/",
+  "author": "www.ppsspp.org",
+  "name": "PPSSPP",
+  "additionalSettings": {
+    "customLinkFilterRegex": "\\/[0-9]+(?:_[0-9]+){1,2}\\/ppsspp\\.apk$",
+    "defaultPseudoVersioningMethod": "APKLinkHash",
+    "versionExtractionRegEx": "\\/(?:(?:([0-9]+)_([0-9]+)\\/ppsspp\\.)|(?:([0-9]+)_([0-9]+)_([0-9]+)\\/ppsspp(\\.)))apk$",
+    "matchGroupToUse": "$1$3.$2$4$6$5",
+    "versionDetection": false,
+    "appName": "PPSSPP",
+    "about": "PlayStation Portable emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "HTML"
+}

@@ -8,92 +8,23 @@ import argparse
 import json
 import os
 import re
-import ssl
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import cmp_to_key
 from html.parser import HTMLParser
 from typing import Any
-from urllib.error import URLError
 from urllib.parse import urljoin, urlparse
-from urllib.request import Request, urlopen
 
-from constants import USER_AGENT
 from help_formatter import StyledHelpFormatter
-from utils import detect_source_from_url, get_additional_settings, hydrate_settings, load_dotenv
+from http_client import fetch, fetch_json, github_headers
+from pack import PackError, load_apps
+from utils import effective_source, get_additional_settings, hydrate_settings, load_dotenv, parse_owner_repo
 
-REQUEST_TIMEOUT = 30
-TIMEOUT_RETRIES = 1
-TIMEOUT_RETRY_DELAY_SECONDS = 2
 MAX_RELEASES_TO_CHECK = 100
 APK_EXTENSIONS = (".apk", ".xapk")
 MAX_DISPLAYED_APK_URLS = 3
 MAX_DISPLAYED_APKS = 10
-
-
-def _make_request(
-    url: str,
-    headers: dict[str, str] | None = None,
-    timeout: int = REQUEST_TIMEOUT,
-    allow_insecure: bool = False,
-) -> tuple[str, dict[str, str], str]:
-    hdrs = {"User-Agent": USER_AGENT}
-    if headers:
-        hdrs.update(headers)
-
-    req = Request(url, headers=hdrs)
-    ctx = ssl.create_default_context()
-    if allow_insecure:
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-
-    return _read_with_timeout_retry(req, timeout, ctx)
-
-
-def _is_timeout(error: OSError) -> bool:
-    if isinstance(error, TimeoutError):
-        return True
-    return isinstance(error, URLError) and isinstance(error.reason, TimeoutError)
-
-
-def _read_with_timeout_retry(
-    req: Request,
-    timeout: int,
-    ctx: ssl.SSLContext,
-) -> tuple[str, dict[str, str], str]:
-    """Retry only timeouts: some hosts (e.g. purei.org) stall intermittently, other errors are real."""
-    for _ in range(TIMEOUT_RETRIES):
-        try:
-            return _read_response(req, timeout, ctx)
-        except OSError as error:
-            if not _is_timeout(error):
-                raise
-            time.sleep(TIMEOUT_RETRY_DELAY_SECONDS)
-    return _read_response(req, timeout, ctx)
-
-
-def _read_response(
-    req: Request,
-    timeout: int,
-    ctx: ssl.SSLContext,
-) -> tuple[str, dict[str, str], str]:
-    resp = urlopen(req, timeout=timeout, context=ctx)
-    body = resp.read().decode("utf-8", errors="replace")
-    resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-    return body, resp_headers, resp.url
-
-
-def _fetch_json(
-    url: str,
-    headers: dict[str, str] | None = None,
-    allow_insecure: bool = False,
-) -> tuple[Any, dict[str, str]]:
-    hdrs = {"Accept": "application/json"}
-    if headers:
-        hdrs.update(headers)
-    body, resp_headers, _ = _make_request(url, headers=hdrs, allow_insecure=allow_insecure)
-    return json.loads(body), resp_headers
 
 
 URL_IN_TEXT_RE = re.compile(
@@ -206,7 +137,7 @@ def _compare_alphanumeric(a: str, b: str) -> int:
     """Match Obtainium compareAlphaNumeric (numeric runs compared as ints)."""
     a_parts = _split_alphanumeric(a)
     b_parts = _split_alphanumeric(b)
-    for a_part, b_part in zip(a_parts, b_parts):
+    for a_part, b_part in zip(a_parts, b_parts, strict=False):
         a_is_number = a_part.isdigit()
         b_is_number = b_part.isdigit()
         if a_is_number and b_is_number:
@@ -355,32 +286,13 @@ class TestResult:
         return f"{status}: {self.app_name} ({self.source})"
 
 
-def _github_headers() -> dict[str, str]:
-    headers = {"Accept": "application/vnd.github.v3+json"}
-    token = os.environ.get("GITHUB_TOKEN", "")
-    if token:
-        headers["Authorization"] = f"token {token}"
-    return headers
-
-
-def _parse_owner_repo(url: str) -> tuple[str, str, str]:
-    """Returns (owner, repo, host)."""
-    parsed = urlparse(url)
-    parts = parsed.path.strip("/").split("/")
-    if len(parts) < 2:
-        raise ValueError(f"Cannot parse owner/repo from: {url}")
-    return parts[0], parts[1], parsed.netloc
-
-
 def _collect_apks_from_assets(assets: list[dict], settings: dict[str, Any]) -> list[str]:
     """Extract APK download URLs from a GitHub/Codeberg release's asset list."""
     urls = []
     for asset in assets:
         name = asset.get("name", "").lower()
         dl_url = asset.get("browser_download_url", "")
-        if name.endswith(APK_EXTENSIONS):
-            urls.append(dl_url)
-        elif name.endswith(".zip") and settings.get("includeZips", False):
+        if name.endswith(APK_EXTENSIONS) or (name.endswith(".zip") and settings.get("includeZips", False)):
             urls.append(dl_url)
     return urls
 
@@ -439,7 +351,7 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     insecure = settings.get("allowInsecure", False)
 
     try:
-        owner, repo, _ = _parse_owner_repo(app["url"])
+        owner, repo, _ = parse_owner_repo(app["url"])
     except ValueError as e:
         result.error = str(e)
         return result
@@ -447,14 +359,15 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     api_url = f"https://api.github.com/repos/{owner}/{repo}/releases?per_page={MAX_RELEASES_TO_CHECK}"
 
     try:
-        releases, resp_headers = _fetch_json(api_url, headers=_github_headers(), allow_insecure=insecure)
+        response = fetch_json(api_url, headers=github_headers(), allow_insecure=insecure)
+        releases = response.json()
     except Exception as e:
         result.error = f"GitHub API error: {e}"
         if "403" in str(e) or "rate" in str(e).lower():
             result.error += " (rate limited - set GITHUB_TOKEN env var)"
         return result
 
-    remaining = resp_headers.get("x-ratelimit-remaining", "")
+    remaining = response.headers.get("x-ratelimit-remaining", "")
     if remaining and int(remaining) < 10:
         result.warnings.append(f"GitHub API rate limit low: {remaining} remaining")
 
@@ -497,7 +410,7 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     insecure = settings.get("allowInsecure", False)
 
     try:
-        owner, repo, host = _parse_owner_repo(app["url"])
+        owner, repo, host = parse_owner_repo(app["url"])
     except ValueError as e:
         result.error = str(e)
         return result
@@ -505,7 +418,7 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     api_url = f"https://{host}/api/v1/repos/{owner}/{repo}/releases?limit={MAX_RELEASES_TO_CHECK}"
 
     try:
-        releases, _ = _fetch_json(api_url, allow_insecure=insecure)
+        releases = fetch_json(api_url, allow_insecure=insecure).json()
     except Exception as e:
         result.error = f"Codeberg API error: {e}"
         return result
@@ -552,13 +465,13 @@ def _follow_intermediate_links(
         if not isinstance(step, dict):
             continue
         try:
-            body, _, final_url = _make_request(current_url, headers=headers, allow_insecure=allow_insecure)
+            response = fetch(current_url, headers=headers, allow_insecure=allow_insecure)
         except Exception as e:
             return current_url, f"Failed to fetch intermediate URL ({current_url}): {e}"
 
         links = _extract_links(
-            body,
-            final_url,
+            response.text(),
+            response.url,
             match_links_outside_a_tags=step.get("matchLinksOutsideATags", False),
         )
         step_regex = step.get("customLinkFilterRegex", "")
@@ -596,14 +509,15 @@ def test_html(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         return result
 
     try:
-        body, _, final_url = _make_request(current_url, headers=req_headers, allow_insecure=insecure)
+        response = fetch(current_url, headers=req_headers, allow_insecure=insecure)
     except Exception as e:
         result.error = f"Failed to fetch final URL ({current_url}): {e}"
         return result
 
+    body = response.text()
     links = _extract_links(
         body,
-        final_url,
+        response.url,
         match_links_outside_a_tags=settings.get("matchLinksOutsideATags", False),
     )
     custom_regex = settings.get("customLinkFilterRegex", "")
@@ -654,12 +568,8 @@ def test_html(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     return result
 
 
-def _effective_source(app: dict[str, Any]) -> str:
-    return app.get("overrideSource") or detect_source_from_url(app.get("url", "")) or "HTML"
-
-
 def test_app(app: dict[str, Any]) -> TestResult:
-    source = _effective_source(app)
+    source = effective_source(app) or "HTML"
 
     try:
         sparse = get_additional_settings(app)
@@ -743,11 +653,6 @@ def main() -> int:
         help="Filter by app name (case-insensitive substring match)",
     )
     parser.add_argument(
-        "-f", "--file",
-        default="src/applications.json",
-        help="Path to applications.json (default: src/applications.json)",
-    )
-    parser.add_argument(
         "--id",
         dest="id_filter",
         help="Filter by exact app ID",
@@ -775,7 +680,6 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    json_file = args.file
     name_filter = args.name.lower() if args.name else None
     id_filter = args.id_filter
     verbose = args.verbose
@@ -784,16 +688,14 @@ def main() -> int:
     json_output = args.json
 
     try:
-        with open(json_file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except (json.JSONDecodeError, FileNotFoundError) as e:
+        apps = load_apps()
+    except PackError as e:
         if json_output:
-            _print_json_error(f"Error loading {json_file}: {e}")
+            _print_json_error(str(e))
         else:
-            print(f"Error loading {json_file}: {e}")
+            print(f"Error: {e}")
         return 1
 
-    apps = data.get("apps", [])
     if id_filter:
         apps = [a for a in apps if a.get("id") == id_filter]
     elif name_filter:
@@ -808,7 +710,7 @@ def main() -> int:
 
     if not json_output:
         has_token = bool(os.environ.get("GITHUB_TOKEN"))
-        github_count = sum(1 for a in apps if _effective_source(a) == "GitHub")
+        github_count = sum(1 for a in apps if effective_source(a) == "GitHub")
         if github_count > 0 and not has_token:
             print(
                 f"\033[33mNote\033[0m: {github_count} GitHub apps to test, "
@@ -867,7 +769,7 @@ def main() -> int:
         print(f"Time: {wall_ms / 1000:.1f}s wall, {sum_time / 1000:.1f}s cumulative")
 
         if failed > 0:
-            print(f"\nFailed apps:")
+            print("\nFailed apps:")
             for r in results:
                 if not r.passed:
                     print(f"  - {r.app_name}: {r.error}")

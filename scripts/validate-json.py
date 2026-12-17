@@ -1,12 +1,14 @@
-"""Validate applications.json against schema and check for common issues."""
+"""Validate the app files in src/apps/ against the schema and check for common issues."""
 
 import json
 import re
 import sys
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 from constants import (
+    APP_KEY_ORDER,
     BROWSER_USER_AGENT_MARKERS,
     COMMON_SETTINGS_KEYS,
     DEPRECATED_SETTINGS_KEYS,
@@ -16,7 +18,8 @@ from constants import (
     USER_AGENT,
     VALID_SOURCES,
 )
-from utils import detect_source_from_url, get_additional_settings, should_include_app
+from pack import PackError, app_path, app_slug, load_app_files
+from utils import detect_source_from_url, effective_source, get_additional_settings, should_include_app
 
 REQUIRED_FIELDS = {"id", "url", "author", "name"}
 
@@ -114,6 +117,15 @@ def _valid_keys_for_source(source: str | None) -> set[str]:
     if source and source in SOURCE_SPECIFIC_KEYS:
         valid |= SOURCE_SPECIFIC_KEYS[source]
     return valid
+
+
+def _validate_known_fields(app: dict, app_name: str) -> list[str]:
+    return [
+        f"{app_name}: unknown field '{key}' (only {', '.join(APP_KEY_ORDER)} belong in an app file; "
+        "drop Obtainium export state such as installedVersion or apkUrls)"
+        for key in app
+        if key not in APP_KEY_ORDER
+    ]
 
 
 def _validate_required_fields(app: dict, app_name: str) -> list[str]:
@@ -240,30 +252,30 @@ def _validate_additional_settings(
                 f"{app_name}: deprecated key '{key}', use '{replacement}' instead"
             )
 
-    url = app.get("url", "")
-    effective_source = app.get("overrideSource") or detect_source_from_url(url)
-    if effective_source:
-        valid_keys = _valid_keys_for_source(effective_source)
+    source = effective_source(app)
+    if source:
+        valid_keys = _valid_keys_for_source(source)
         for key in settings:
             if key not in valid_keys:
                 belongs_to = [
                     s for s, keys in SOURCE_SPECIFIC_KEYS.items()
-                    if key in keys and s != effective_source
+                    if key in keys and s != source
                 ]
                 if belongs_to:
                     warnings.append(
                         f"{app_name}: additionalSettings key '{key}' "
-                        f"is for {'/'.join(belongs_to)}, not {effective_source}"
+                        f"is for {'/'.join(belongs_to)}, not {source}"
                     )
 
     return errors, warnings
 
 
-def validate_app(app: dict[str, Any], index: int) -> tuple[list[str], list[str]]:
+def validate_app(app: dict[str, Any], file_name: str) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
-    app_name = app.get("name", f"app[{index}]")
+    app_name = app.get("name", file_name)
 
     errors += _validate_required_fields(app, app_name)
+    errors += _validate_known_fields(app, app_name)
     errors += _validate_url(app, app_name)
 
     src_errors, src_warnings = _validate_override_source(app, app_name)
@@ -304,36 +316,53 @@ def check_duplicate_ids(apps: list[dict[str, Any]]) -> list[str]:
     return errors
 
 
-def validate_json(input_file: str) -> int:
+def check_file_names(app_files: list[tuple[Path, dict[str, Any]]]) -> list[str]:
+    errors = []
+    paths_by_slug: dict[str, list[Path]] = {}
+    for path, app in app_files:
+        slug = app_slug(app)
+        if not slug:
+            errors.append(f"{path.name}: display name has no ASCII letters or digits for a file name; set meta.nameOverride")
+            continue
+        paths_by_slug.setdefault(slug, []).append(path)
+        expected = app_path(app, path.parent).name
+        if path.name != expected:
+            errors.append(f"{path.name}: should be named {expected} after its display name (run 'just normalize')")
+
+    for slug, paths in paths_by_slug.items():
+        if len(paths) > 1:
+            names = ", ".join(path.name for path in paths)
+            errors.append(f"{names}: display names collide on file name '{slug}.json'; give one a meta.nameOverride")
+    return errors
+
+
+def _print_errors(errors: list[str]) -> None:
+    print(f"Validation failed with {len(errors)} error(s):\n")
+    for error in errors:
+        print(f"  x {error}")
+
+
+def validate_json() -> int:
     schema_errors = _check_schema_default_user_agent()
     if schema_errors:
-        print(f"Validation failed with {len(schema_errors)} error(s):\n")
-        for error in schema_errors:
-            print(f"  x {error}")
+        _print_errors(schema_errors)
         return 1
 
     try:
-        with open(input_file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except json.JSONDecodeError as e:
-        print(f"Invalid JSON: {e}")
-        return 1
-    except FileNotFoundError:
-        print(f"File not found: {input_file}")
+        app_files = load_app_files()
+    except PackError as e:
+        _print_errors([str(e)])
         return 1
 
-    if "apps" not in data:
-        print("Missing 'apps' key in JSON")
-        return 1
-
-    apps = data["apps"]
+    apps = [app for _, app in app_files]
     all_errors, all_warnings = [], []
 
-    for i, app in enumerate(apps):
-        errors, warnings = validate_app(app, i)
+    for path, app in app_files:
+        errors, warnings = validate_app(app, path.name)
         all_errors.extend(errors)
         all_warnings.extend(warnings)
 
+    all_errors.extend(check_file_names(app_files))
     all_errors.extend(check_duplicate_ids(apps))
 
     if all_warnings:
@@ -343,9 +372,7 @@ def validate_json(input_file: str) -> int:
         print()
 
     if all_errors:
-        print(f"Validation failed with {len(all_errors)} error(s):\n")
-        for error in all_errors:
-            print(f"  x {error}")
+        _print_errors(all_errors)
         return 1
 
     print(f"Validation passed: {len(apps)} apps checked", end="")
@@ -357,8 +384,4 @@ def validate_json(input_file: str) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python validate-json.py <json_file>")
-        sys.exit(1)
-
-    sys.exit(validate_json(sys.argv[1]))
+    sys.exit(validate_json())

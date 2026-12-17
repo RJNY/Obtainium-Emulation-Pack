@@ -1,0 +1,16 @@
+{
+  "id": "app.nanostack.pixelguide",
+  "url": "https://github.com/rexmont/Pixel-Guide-Android",
+  "author": "rexmont",
+  "name": "Pixel Guide Android",
+  "additionalSettings": {
+    "about": "Pixel art scaling and display guide"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "PixelGuide"
+  }
+}

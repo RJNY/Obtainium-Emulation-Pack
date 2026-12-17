@@ -1,0 +1,13 @@
+{
+  "id": "com.droiddeck.launcher",
+  "url": "https://github.com/Droid-Deck/DroidDeck",
+  "author": "Droid-Deck",
+  "name": "Droiddeck",
+  "additionalSettings": {
+    "about": "Steam client with Proton for Android"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "overrideSource": "GitHub"
+}

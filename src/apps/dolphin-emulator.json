@@ -1,0 +1,22 @@
+{
+  "id": "org.dolphinemu.dolphinemu",
+  "url": "https://dolphin-emu.org/download/?ref=btn",
+  "author": "dolphin-emu.org",
+  "name": "Dolphin Emulator",
+  "additionalSettings": {
+    "customLinkFilterRegex": "https:\\/\\/dl.dolphin-emu.org\\/releases.+dolphin.+.apk",
+    "sortByLastLinkSegment": true,
+    "versionExtractionRegEx": "/releases/.+/dolphin-(.+).apk",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "Dolphin Emulator",
+    "about": "GameCube and Wii emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "HTML",
+  "meta": {
+    "urlOverride": "https://dolphin-emu.org"
+  }
+}

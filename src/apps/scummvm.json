@@ -1,0 +1,22 @@
+{
+  "id": "org.scummvm.scummvm",
+  "url": "https://www.scummvm.org/downloads/",
+  "author": "ScummVM",
+  "name": "ScummVM",
+  "additionalSettings": {
+    "customLinkFilterRegex": "android-arm64-v8a.apk$",
+    "sortByLastLinkSegment": true,
+    "defaultPseudoVersioningMethod": "APKLinkHash",
+    "versionExtractionRegEx": "scummvm-(\\d+(?:\\.\\d+)+)-android",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "about": "Classic adventure and RPG interpreter"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "HTML",
+  "meta": {
+    "urlOverride": "https://www.scummvm.org"
+  }
+}

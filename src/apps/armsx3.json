@@ -1,0 +1,13 @@
+{
+  "id": "com.armsx3",
+  "url": "https://github.com/ARMSX2/ARMSX3",
+  "author": "ARMSX2",
+  "name": "ARMSX3",
+  "additionalSettings": {
+    "about": "PlayStation 3 emulator (RPCS3 port)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

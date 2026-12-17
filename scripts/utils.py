@@ -4,16 +4,16 @@ import copy
 import json
 import os
 import urllib.parse
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 from constants import (
     APP_FIELD_DEFAULTS,
     APP_KEY_ORDER,
-    CATEGORIES,
+    OBTAINIUM_LINK_FIELDS,
     OBTAINIUM_SCHEME,
     REDIRECT_URL,
+    REPO_ROOT,
     SETTINGS_SCHEMA,
     SOURCE_HOST_MAP,
 )
@@ -21,7 +21,7 @@ from constants import (
 
 def load_dotenv() -> None:
     """Load .env into os.environ. Real env vars take precedence. Blank values skipped."""
-    env_path = Path(__file__).resolve().parent.parent / ".env"
+    env_path = REPO_ROOT / ".env"
     if not env_path.exists():
         return
 
@@ -40,8 +40,8 @@ def load_dotenv() -> None:
 def detect_source_from_url(url: str) -> str | None:
     """Match a URL's host against SOURCE_HOST_MAP, including subdomains."""
     try:
-        host = urlparse(url).netloc.lower().lstrip("www.")
-    except Exception:
+        host = urlparse(url).netloc.lower().removeprefix("www.")
+    except ValueError:
         return None
     for domain, source in SOURCE_HOST_MAP.items():
         if host == domain or host.endswith(f".{domain}"):
@@ -49,16 +49,25 @@ def detect_source_from_url(url: str) -> str | None:
     return None
 
 
+def effective_source(app: dict[str, Any]) -> str | None:
+    return app.get("overrideSource") or detect_source_from_url(app.get("url", ""))
+
+
+def parse_owner_repo(url: str) -> tuple[str, str, str]:
+    """(owner, repo, host) from a forge repo URL such as https://github.com/owner/repo."""
+    parsed = urlparse(url)
+    parts = [part for part in parsed.path.split("/") if part]
+    if len(parts) < 2:
+        raise ValueError(f"Cannot parse owner/repo from: {url}")
+    return parts[0], parts[1], parsed.netloc.lower()
+
+
 def should_include_app(app: dict[str, Any]) -> bool:
     return not app.get("meta", {}).get("excludeFromExport", False)
 
 
-def app_sort_key(app: dict[str, Any]) -> tuple[int, str]:
-    """Sort by the first category in menu order, then by display name, matching the README."""
-    categories = app.get("categories") or []
-    category = categories[0] if categories else ""
-    rank = CATEGORIES.index(category) if category in CATEGORIES else len(CATEGORIES)
-    return rank, get_display_name(app).casefold()
+def in_pack_marker(app: dict[str, Any]) -> str:
+    return "✅" if should_include_app(app) else "-"
 
 
 def get_display_name(app: dict[str, Any]) -> str:
@@ -69,10 +78,15 @@ def get_application_url(app: dict[str, Any]) -> str:
     return app.get("meta", {}).get("urlOverride") or app.get("url", "")
 
 
-def order_app_keys(app: dict[str, Any]) -> dict[str, Any]:
-    ordered = {key: app[key] for key in APP_KEY_ORDER if key in app}
-    ordered.update({key: value for key, value in app.items() if key not in ordered})
+def order_keys(d: dict[str, Any], key_order: list[str]) -> dict[str, Any]:
+    """Copy of d with keys in key_order first, then any others in their original order."""
+    ordered = {key: d[key] for key in key_order if key in d}
+    ordered.update({key: value for key, value in d.items() if key not in ordered})
     return ordered
+
+
+def order_app_keys(app: dict[str, Any]) -> dict[str, Any]:
+    return order_keys(app, APP_KEY_ORDER)
 
 
 def hydrate_app_fields(app: dict[str, Any]) -> dict[str, Any]:
@@ -129,22 +143,17 @@ def stringify_additional_settings(
     return json.dumps(hydrated, separators=(",", ":"))
 
 
+def export_app(app: dict[str, Any]) -> dict[str, Any]:
+    """The app as Obtainium imports it: defaults restored, meta dropped, settings hydrated and stringified."""
+    exported = hydrate_app_fields(app)
+    exported.pop("meta", None)
+    settings = get_additional_settings(exported)
+    exported["additionalSettings"] = stringify_additional_settings(settings, exported.get("overrideSource"))
+    return exported
+
+
 def make_obtainium_link(app: dict[str, Any]) -> str:
-    app = hydrate_app_fields(app)
-    settings = get_additional_settings(app)
-    source = app.get("overrideSource")
-    payload = {
-        "id": app["id"],
-        "url": app["url"],
-        "author": app["author"],
-        "name": app["name"],
-        "otherAssetUrls": app.get("otherAssetUrls"),
-        "apkUrls": app.get("apkUrls"),
-        "preferredApkIndex": app.get("preferredApkIndex"),
-        "additionalSettings": stringify_additional_settings(settings, source),
-        "categories": app.get("categories"),
-        "overrideSource": app.get("overrideSource"),
-        "allowIdChange": app.get("allowIdChange"),
-    }
+    exported = export_app(app)
+    payload = {key: exported.get(key) for key in OBTAINIUM_LINK_FIELDS}
     encoded = urllib.parse.quote(json.dumps(payload, separators=(",", ":")), safe="")
     return f"{REDIRECT_URL}?r={OBTAINIUM_SCHEME}{encoded}"

@@ -1,0 +1,18 @@
+{
+  "id": "info.cemu.cemu",
+  "url": "https://github.com/SSimco/Cemu",
+  "author": "SSimco",
+  "name": "Cemu",
+  "additionalSettings": {
+    "releaseTitleAsVersion": true,
+    "appName": "Cemu",
+    "about": "Wii U emulator (upstream Android port)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

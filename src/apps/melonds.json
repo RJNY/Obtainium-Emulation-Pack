@@ -1,0 +1,17 @@
+{
+  "id": "me.magnum.melonds",
+  "url": "https://github.com/rafaelvcaetano/melonDS-android",
+  "author": "rafaelvcaetano",
+  "name": "MelonDS",
+  "additionalSettings": {
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "MelonDS",
+    "about": "Nintendo DS emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "org.dolphinemu.mmjr",
+  "url": "https://github.com/Medard22/Dolphin-MMJR2-VBI",
+  "author": "Medard22",
+  "name": "Dolphin-MMJR2-VBI",
+  "additionalSettings": {
+    "about": "GameCube and Wii emulator (MMJR2 fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "jr.brian.home",
+  "url": "https://github.com/BrianJr03/Jarngreipr",
+  "author": "BrianJr03",
+  "name": "Jarngreipr",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "verifyLatestTag": true,
+    "apkFilterRegEx": "jarngreipr-[\\d.]+\\.apk$",
+    "about": "Dual-screen Android launcher"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

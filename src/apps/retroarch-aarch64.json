@@ -1,0 +1,40 @@
+{
+  "id": "487343354",
+  "url": "https://buildbot.libretro.com/stable",
+  "author": "buildbot.libretro.com",
+  "name": "RetroArch (AArch64)",
+  "additionalSettings": {
+    "intermediateLink": [
+      {
+        "customLinkFilterRegex": "/stable/\\d+\\.\\d+\\.\\d+/",
+        "filterByLinkText": false,
+        "skipSort": false,
+        "reverseSort": false,
+        "sortByLastLinkSegment": false
+      },
+      {
+        "customLinkFilterRegex": "/stable/\\d+\\.\\d+\\.\\d+/android/",
+        "filterByLinkText": false,
+        "skipSort": false,
+        "reverseSort": false,
+        "sortByLastLinkSegment": false
+      }
+    ],
+    "customLinkFilterRegex": "/stable/\\d+\\.\\d+\\.\\d+/android/RetroArch_aarch64.apk",
+    "skipSort": true,
+    "defaultPseudoVersioningMethod": "APKLinkHash",
+    "versionExtractionRegEx": "\\d+\\.\\d+\\.\\d+",
+    "appName": "RetroArch AArch64",
+    "exemptFromBackgroundUpdates": true,
+    "skipUpdateNotifications": true,
+    "about": "Multi-system emulator (stable builds)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "HTML",
+  "meta": {
+    "nameOverride": "RetroArch (AArch64)",
+    "urlOverride": "https://www.retroarch.com"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "com.androosio.thortune",
+  "url": "https://github.com/androosio/thortune",
+  "author": "androosio",
+  "name": "ThorTune",
+  "additionalSettings": {
+    "about": "AYN Thor handheld system tweaks"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

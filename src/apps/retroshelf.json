@@ -1,0 +1,16 @@
+{
+  "id": "org.retroshelf.app",
+  "url": "https://github.com/retroshelf-org/android",
+  "author": "retroshelf-org",
+  "name": "retroshelf",
+  "additionalSettings": {
+    "about": "Logs emulator sessions and uploads them to a retroshelf profile"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://www.retroshelf.org"
+  }
+}

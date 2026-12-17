@@ -1,0 +1,13 @@
+{
+  "id": "com.twinlore.app",
+  "url": "https://github.com/alpha-minus/game-twin",
+  "author": "alpha-minus",
+  "name": "Game Twin",
+  "additionalSettings": {
+    "about": "Game-aware companion for guides, maps, and checklists"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

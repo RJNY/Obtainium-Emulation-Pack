@@ -1,0 +1,20 @@
+{
+  "id": "org.citra.emu",
+  "url": "https://github.com/weihuoya/citra",
+  "author": "weihuoya",
+  "name": "Citra",
+  "additionalSettings": {
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "Citra MMJ",
+    "about": "Nintendo 3DS emulator (MMJ fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "Citra MMJ"
+  }
+}

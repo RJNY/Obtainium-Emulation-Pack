@@ -1,43 +1,91 @@
-"""Stitch multiple markdown files into a single README."""
+"""Build the README from pages/*.md and an app table generated from src/apps/."""
 
 import argparse
 import sys
+from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
+from constants import REPO_ROOT
 from help_formatter import StyledHelpFormatter
+from pack import PackError, load_apps, repo_relative
+from utils import get_application_url, get_display_name, in_pack_marker, make_obtainium_link
 
-DEFAULT_OUTPUT = "out/README.md"
+PAGES_DIR = REPO_ROOT / "pages"
+DEFAULT_OUTPUT = REPO_ROOT / "out" / "README.md"
+
+TABLE_INTRO = [
+    "## What's in the Pack\n",
+    "Don't want the whole pack? Browse the tables below on your device "
+    "and tap the **Add to Obtainium!** links for just the apps you want.\n",
+]
+TABLE_HEADER = [
+    "| App | Add to Obtainium | In pack |",
+    "|-----|------------------|:-------:|",
+]
 
 
-def stitch_markdown_files(markdown_files: list[str], output_file: str) -> None:
-    combined_content = []
+def _group_table_apps_by_category(apps: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    grouped: defaultdict[str, list[dict[str, Any]]] = defaultdict(list)
+    for app in apps:
+        if app.get("meta", {}).get("excludeFromTable", False):
+            continue
+        for category in app.get("categories", []):
+            grouped[category].append(app)
+    return {category: grouped[category] for category in sorted(grouped)}
 
-    for file in markdown_files:
-        path = Path(file)
-        if not path.exists():
-            print(f"File not found: {file}")
-            sys.exit(1)
 
-        content = path.read_text(encoding="utf-8").strip()
-        combined_content.append(content)
+def _table_row(app: dict[str, Any]) -> str:
+    name = f'<a href="{get_application_url(app)}">{get_display_name(app)}</a>'
+    install = f'<a href="{make_obtainium_link(app)}">Add to Obtainium!</a>'
+    return f"| {name} | {install} | {in_pack_marker(app)} |"
 
-    output_path = Path(output_file)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\n\n".join(combined_content) + "\n", encoding="utf-8")
 
-    print(f"{output_file} successfully created with {len(markdown_files)} sections.")
+def generate_category_tables(apps: list[dict[str, Any]]) -> str:
+    lines = list(TABLE_INTRO)
+    for category, category_apps in _group_table_apps_by_category(apps).items():
+        lines.append(f"### {category}\n")
+        lines.extend(TABLE_HEADER)
+        lines.extend(_table_row(app) for app in sorted(category_apps, key=lambda app: get_display_name(app).lower()))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _read_page(name: str) -> str:
+    return (PAGES_DIR / name).read_text(encoding="utf-8")
+
+
+def build_readme(apps: list[dict[str, Any]]) -> str:
+    sections = [
+        _read_page("header.md"),
+        generate_category_tables(apps),
+        _read_page("faq.md"),
+        _read_page("footer.md"),
+    ]
+    return "\n\n".join(section.strip() for section in sections) + "\n"
+
+
+def main(output: Path) -> int:
+    try:
+        readme = build_readme(load_apps())
+    except PackError as e:
+        print(f"Error: {e}")
+        return 1
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(readme, encoding="utf-8")
+    print(f"README written to {repo_relative(output)}")
+    return 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Stitch markdown files into a README. The committed README.md is written by CI only.",
+        description="Build the README. The committed README.md is written by CI only.",
         formatter_class=StyledHelpFormatter,
     )
-    parser.add_argument("files", nargs="+", help="Markdown files to stitch, in order")
     parser.add_argument(
         "--output", "-o",
+        type=Path,
         default=DEFAULT_OUTPUT,
-        help=f"Output path (default: {DEFAULT_OUTPUT})",
+        help=f"Output path (default: {repo_relative(DEFAULT_OUTPUT)})",
     )
-    args = parser.parse_args()
-    stitch_markdown_files(args.files, args.output)
+    sys.exit(main(parser.parse_args().output))

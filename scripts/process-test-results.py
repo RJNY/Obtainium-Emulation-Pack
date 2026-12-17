@@ -122,7 +122,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        with open(args.results_file, "r", encoding="utf-8") as f:
+        with open(args.results_file, encoding="utf-8") as f:
             data = json.load(f)
     except (json.JSONDecodeError, FileNotFoundError) as e:
         print(f"Error loading results file: {e}")

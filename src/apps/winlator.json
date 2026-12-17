@@ -1,0 +1,13 @@
+{
+  "id": "com.winlator",
+  "url": "https://github.com/brunodev85/winlator",
+  "author": "brunodev85",
+  "name": "Winlator",
+  "additionalSettings": {
+    "about": "Windows app and game emulator for Android"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "overrideSource": "GitHub"
+}

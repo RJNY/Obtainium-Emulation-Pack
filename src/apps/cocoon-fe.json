@@ -1,0 +1,18 @@
+{
+  "id": "rip.moth.cocoonshell",
+  "url": "https://github.com/inssekt/CocoonFE",
+  "author": "inssekt",
+  "name": "Cocoon FE",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "versionExtractionRegEx": "(b)eta-(.*)",
+    "matchGroupToUse": "$1$2",
+    "versionDetection": false,
+    "about": "Emulation frontend for handhelds"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub"
+}

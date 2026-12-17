@@ -1,0 +1,17 @@
+{
+  "id": "com.limelight.noir",
+  "url": "https://github.com/ClassicOldSong/moonlight-android",
+  "author": "ClassicOldSong",
+  "name": "Artemis",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "about": "Game streaming client (Moonlight fork)"
+  },
+  "categories": [
+    "Streaming"
+  ],
+  "overrideSource": "GitHub"
+}

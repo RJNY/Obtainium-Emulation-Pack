@@ -1,0 +1,11 @@
+{
+  "id": "dev.nxnative.android.peanuts",
+  "url": "https://github.com/igawa6/peanuts-native",
+  "author": "igawa6",
+  "name": "Peanuts Native",
+  "additionalSettings": {},
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "org.force9.starboard",
+  "url": "https://github.com/get-starboard/starboard",
+  "author": "get-starboard",
+  "name": "Starboard",
+  "additionalSettings": {
+    "apkFilterRegEx": "\\.apk$",
+    "about": "PortMaster game runner for Android"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://get-starboard.app/"
+  }
+}

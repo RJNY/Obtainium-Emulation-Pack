@@ -1,0 +1,15 @@
+{
+  "id": "994078275",
+  "url": "https://github.com/MrPurple666/purple-turnip",
+  "author": "MrPurple666",
+  "name": "Mr. Purple Turnip Drivers",
+  "additionalSettings": {
+    "trackOnly": true,
+    "appName": "Mr. Purple Turnip Drivers",
+    "about": "Custom Turnip GPU drivers"
+  },
+  "categories": [
+    "Track Only"
+  ],
+  "overrideSource": "GitHub"
+}

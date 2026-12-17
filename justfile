@@ -24,15 +24,15 @@ build: validate normalize generate
 release *args: _generate-json
     @python scripts/release.py {{ args }}
 
-# Validate applications.json for errors (structure, regex syntax, source types)
+# Validate app files for errors (structure, regex syntax, source types)
 [group('Formatting')]
 validate:
-    @python scripts/validate-json.py src/applications.json
+    @python scripts/validate-json.py
 
-# Sort by category and name, order keys and backfill defaults
+# Order keys, drop default fields and name app files after their apps
 [group('Formatting')]
 normalize:
-    @python scripts/normalize-json.py src/applications.json
+    @python scripts/normalize-json.py
 
 # Live-test app configs
 [group('Release')]
@@ -60,4 +60,4 @@ adb-push: _generate-json
 
 # Generate output files
 generate *args:
-    @{{ if args == "help" { "just _generate-help" } else if args == "-h" { "just _generate-help" } else if args == "--help" { "just _generate-help" } else if args == "table" { "just _generate-table" } else if args == "readme" { "just _generate-readme" } else if args == "json" { "just _generate-json" } else if args == "" { "just _generate-all" } else { "echo 'Unknown generate subcommand: " + args + ". Run just generate help.' && exit 1" } }}
+    @{{ if args == "help" { "just _generate-help" } else if args == "-h" { "just _generate-help" } else if args == "--help" { "just _generate-help" } else if args == "readme" { "just _generate-readme" } else if args == "json" { "just _generate-json" } else if args == "" { "just _generate-all" } else { "echo 'Unknown generate subcommand: " + args + ". Run just generate help.' && exit 1" } }}

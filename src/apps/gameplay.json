@@ -1,0 +1,17 @@
+{
+  "id": "app.gameplay",
+  "url": "https://github.com/intercontinentalmassacre/Gameplay",
+  "author": "intercontinentalmassacre",
+  "name": "Gameplay",
+  "additionalSettings": {
+    "apkFilterRegEx": "Gameplay-modern-release\\.apk$",
+    "about": "GameNative fork for Windows and itch.io games with a dual-screen companion on Android handhelds"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

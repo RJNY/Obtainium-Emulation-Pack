@@ -1,13 +1,29 @@
 """Shared constants for Obtainium Emulation Pack scripts."""
 
+from pathlib import Path
 from typing import Any, NamedTuple
 
-SRC_FILE = "src/applications.json"
-PAGES_DIR = "pages"
-TABLE_FILE = "out/table.md"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+APPS_DIR = REPO_ROOT / "src" / "apps"
+SETTINGS_FILE = REPO_ROOT / "src" / "settings.json"
+LEGACY_APPS_FILE = REPO_ROOT / "src" / "applications.json"
+PACK_JSON = REPO_ROOT / "obtainium-emulation-pack-latest.json"
 
 REDIRECT_URL = "https://apps.obtainium.imranr.dev/redirect"
 OBTAINIUM_SCHEME = "obtainium://app/"
+OBTAINIUM_LINK_FIELDS = [
+    "id",
+    "url",
+    "author",
+    "name",
+    "otherAssetUrls",
+    "apkUrls",
+    "preferredApkIndex",
+    "additionalSettings",
+    "categories",
+    "overrideSource",
+    "allowIdChange",
+]
 
 GITHUB_NOREPLY_SUFFIX = "@users.noreply.github.com"
 
@@ -33,7 +49,7 @@ APP_KEY_ORDER = [
     "meta",
 ]
 
-# Omitted from src/applications.json when equal, restored at export. Obtainium reads a missing preferredApkIndex as -1.
+# Omitted from src/apps/*.json when equal, restored at export. Obtainium reads a missing preferredApkIndex as -1.
 APP_FIELD_DEFAULTS: dict[str, Any] = {
     "preferredApkIndex": 0,
     "allowIdChange": False,

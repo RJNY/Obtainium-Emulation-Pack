@@ -1,0 +1,17 @@
+{
+  "id": "org.vita3k.emulator",
+  "url": "https://github.com/Vita3K/Vita3K-builds",
+  "author": "Vita3K",
+  "name": "Vita3K",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "about": "PlayStation Vita emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://vita3k.org"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "app.gamenative",
+  "url": "https://github.com/utkarshdalal/GameNative",
+  "author": "utkarshdalal",
+  "name": "GameNative",
+  "preferredApkIndex": 1,
+  "additionalSettings": {
+    "about": "Native Windows game compatibility layer"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "overrideSource": "GitHub"
+}

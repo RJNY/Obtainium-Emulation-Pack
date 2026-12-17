@@ -1,0 +1,11 @@
+{
+  "id": "com.quiverlauncher.app",
+  "url": "https://github.com/tgeorgiadis/quiver-launcher",
+  "author": "tgeorgiadis",
+  "name": "Quiver Launcher",
+  "additionalSettings": {},
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}
