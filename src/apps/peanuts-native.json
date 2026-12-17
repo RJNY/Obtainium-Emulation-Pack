@@ -3,7 +3,9 @@
   "url": "https://github.com/igawa6/peanuts-native",
   "author": "igawa6",
   "name": "Peanuts Native",
-  "additionalSettings": {},
+  "additionalSettings": {
+    "about": "Runs Nintendo Switch games natively on android handhelds"
+  },
   "categories": [
     "Emulator"
   ],
