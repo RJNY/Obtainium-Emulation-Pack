@@ -38,6 +38,8 @@ PACK_JSON = REPO_ROOT / "obtainium-emulation-pack-latest.json"
 APPLICATIONS_JSON = REPO_ROOT / "src" / "applications.json"
 
 RELEASES_URL = "https://github.com/RJNY/Obtainium-Emulation-Pack/releases/tag"
+RELEASE_BRANCH = "main"
+README_WORKFLOW = "readme.yml"
 
 SEMVER_PATTERN = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 
@@ -67,6 +69,35 @@ def check_prerequisites() -> None:
     result = run(["gh", "auth", "status"], capture=True, check=False)
     if result.returncode != 0:
         print("Error: gh is not authenticated. Run `gh auth login` first.")
+        sys.exit(1)
+
+
+def check_on_main_branch() -> None:
+    branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture=True).stdout.strip()
+    if branch != RELEASE_BRANCH:
+        print(f"Error: Releases are cut from '{RELEASE_BRANCH}', but you are on '{branch}'.")
+        sys.exit(1)
+
+
+def check_readme_bot_idle() -> None:
+    result = run(
+        ["gh", "run", "list", "--workflow", README_WORKFLOW, "--branch", RELEASE_BRANCH,
+         "--limit", "1", "--json", "status", "--jq", ".[0].status"],
+        capture=True,
+        check=False,
+    )
+    status = result.stdout.strip()
+    if status and status != "completed":
+        print(f"Error: The README bot ({README_WORKFLOW}) is still {status}. Wait for it to finish, then retry.")
+        sys.exit(1)
+
+
+def pull_main() -> None:
+    print(f"Pulling latest {RELEASE_BRANCH} (includes the bot's README commit)...")
+    result = run(["git", "pull", "--ff-only"], capture=True, check=False)
+    if result.returncode != 0:
+        print(f"Error: Could not fast-forward {RELEASE_BRANCH}. Resolve local changes or divergence first.")
+        print(result.stderr.strip())
         sys.exit(1)
 
 
@@ -525,6 +556,10 @@ def main() -> None:
 
     load_dotenv()
     check_prerequisites()
+
+    check_on_main_branch()
+    check_readme_bot_idle()
+    pull_main()
 
     print("Fetching tags from remote...")
     run(["git", "fetch", "--tags"])
