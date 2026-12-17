@@ -48,7 +48,7 @@ jobs:
             fi
 
             git add README.md
-            git commit -m "chore: regenerate README"
+            git commit -m "auto(bot): regenerate README"
             if git push origin HEAD:main; then
               exit 0
             fi
