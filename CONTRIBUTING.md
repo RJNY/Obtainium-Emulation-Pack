@@ -218,10 +218,10 @@ Apps are organized into categories that appear as sections in the README table:
 | -------------- | ---------------------------------------------------------------- |
 | `Emulator`     | Console/handheld emulators (Dolphin, RetroArch, PPSSPP, etc.)    |
 | `Frontend`     | Emulator launchers and game library managers (Daijisho, Pegasus) |
-| `Utilities`    | Helper apps (Syncthing, OdinTools, LED controllers, etc.)        |
 | `PC Emulation` | Windows/PC game layers (Winlator, etc.)                          |
 | `Streaming`    | Game streaming clients (Moonlight, etc.)                         |
 | `Track Only`   | Version tracking without APK downloads (drivers, meta-packages)  |
+| `Utilities`    | Helper apps (Syncthing, OdinTools, LED controllers, etc.)        |
 
 An app can belong to multiple categories.
 

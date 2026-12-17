@@ -473,28 +473,6 @@
     },
     {
       "id": "xyz.aethersx2.android",
-      "url": "https://github.com/Trixarian/NetherSX2-patch",
-      "author": "Trixarian",
-      "name": "NetherSX2",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "appName": "NetherSX2-Patch",
-        "about": "PlayStation 2 emulator (AetherSX2 patch)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "NetherSX2-Patch"
-      }
-    },
-    {
-      "id": "xyz.aethersx2.android",
       "url": "https://github.com/Trixarian/NetherSX2-classic",
       "author": "Trixarian",
       "name": "NetherSX2 Classic",
@@ -514,6 +492,28 @@
       "meta": {
         "nameOverride": "NetherSX2-Classic",
         "excludeFromExport": true
+      }
+    },
+    {
+      "id": "xyz.aethersx2.android",
+      "url": "https://github.com/Trixarian/NetherSX2-patch",
+      "author": "Trixarian",
+      "name": "NetherSX2",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "appName": "NetherSX2-Patch",
+        "about": "PlayStation 2 emulator (AetherSX2 patch)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "NetherSX2-Patch"
       }
     },
     {
@@ -817,21 +817,6 @@
       }
     },
     {
-      "id": "emu.x360mobile.com",
-      "url": "https://github.com/Ashnar2602/X360-Mobile---OFFICIAL",
-      "author": "Ashnar2602",
-      "name": "X360 Mobile",
-      "preferredApkIndex": 1,
-      "additionalSettings": {
-        "about": "Xbox 360 emulator (experimental)"
-      },
-      "categories": [
-        "Emulator"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
       "id": "com.izzy2lost.x1box",
       "url": "https://github.com/izzy2lost/xemu",
       "author": "izzy2lost",
@@ -849,6 +834,21 @@
       "meta": {
         "nameOverride": "X1 BOX"
       }
+    },
+    {
+      "id": "emu.x360mobile.com",
+      "url": "https://github.com/Ashnar2602/X360-Mobile---OFFICIAL",
+      "author": "Ashnar2602",
+      "name": "X360 Mobile",
+      "preferredApkIndex": 1,
+      "additionalSettings": {
+        "about": "Xbox 360 emulator (experimental)"
+      },
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     },
     {
       "id": "xendroid.compose",
@@ -1077,6 +1077,326 @@
       },
       "categories": [
         "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.droiddeck.launcher",
+      "url": "https://github.com/Droid-Deck/DroidDeck",
+      "author": "Droid-Deck",
+      "name": "Droiddeck",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Steam client with Proton for Android"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "gamehub.lite",
+      "url": "https://github.com/Producdevity/gamehub-lite",
+      "author": "Producdevity",
+      "name": "GameHub Lite",
+      "preferredApkIndex": 4,
+      "additionalSettings": {
+        "verifyLatestTag": true,
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "about": "Windows game launcher for Android"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "gamehub.lite",
+      "url": "https://github.com/Producdevity/gamehub-lite",
+      "author": "Producdevity",
+      "name": "GameHub Lite (pre-release)",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "verifyLatestTag": true,
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "appName": "GameHub Lite (pre-release)",
+        "about": "Windows game launcher for Android (pre-release builds)"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "GameHub Lite (pre-release)",
+        "excludeFromExport": true
+      }
+    },
+    {
+      "id": "app.gamenative",
+      "url": "https://github.com/utkarshdalal/GameNative",
+      "author": "utkarshdalal",
+      "name": "GameNative",
+      "preferredApkIndex": 1,
+      "additionalSettings": {
+        "about": "Native Windows game compatibility layer"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "app.gameplay",
+      "url": "https://github.com/intercontinentalmassacre/Gameplay",
+      "author": "intercontinentalmassacre",
+      "name": "Gameplay",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "Gameplay-modern-release\\.apk$",
+        "about": "GameNative fork for Windows and itch.io games with a dual-screen companion on Android handhelds"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "excludeFromExport": true
+      }
+    },
+    {
+      "id": "org.force9.starboard",
+      "url": "https://github.com/get-starboard/starboard",
+      "author": "get-starboard",
+      "name": "Starboard",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "\\.apk$",
+        "about": "PortMaster game runner for Android"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "urlOverride": "https://get-starboard.app/"
+      }
+    },
+    {
+      "id": "com.winlator",
+      "url": "https://github.com/brunodev85/winlator",
+      "author": "brunodev85",
+      "name": "Winlator",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Windows app and game emulator for Android"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.winlator.cmod",
+      "url": "https://github.com/coffincolors/winlator",
+      "author": "coffincolors",
+      "name": "winlator",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "appName": "Winlator Cmod",
+        "about": "Winlator community mod"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub",
+      "meta": {
+        "nameOverride": "Winlator CMod"
+      }
+    },
+    {
+      "id": "com.winlator.ludashi",
+      "url": "https://github.com/StevenMXZ/Winlator-Ludashi",
+      "author": "StevenMXZ",
+      "name": "Winlator-Ludashi",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "apkFilterRegEx": "bionic-vanilla|vanilla-bionic",
+        "about": "Winlator fork with Ludashi optimizations"
+      },
+      "categories": [
+        "PC Emulation"
+      ],
+      "allowIdChange": true,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.limelight.noir",
+      "url": "https://github.com/ClassicOldSong/moonlight-android",
+      "author": "ClassicOldSong",
+      "name": "Artemis",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "includePrereleases": true,
+        "versionExtractionRegEx": "v?(.+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "about": "Game streaming client (Moonlight fork)"
+      },
+      "categories": [
+        "Streaming"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.limelight",
+      "url": "https://github.com/moonlight-stream/moonlight-android",
+      "author": "moonlight-stream",
+      "name": "Moonlight",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Game streaming client for NVIDIA GameStream and Sunshine"
+      },
+      "categories": [
+        "Streaming"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.limelight.qiin",
+      "url": "https://github.com/qiin2333/moonlight-vplus",
+      "author": "qiin2333",
+      "name": "Moonlight V+",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "about": "Game streaming client (Moonlight fork)"
+      },
+      "categories": [
+        "Streaming"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "793772977",
+      "url": "https://github.com/streamingdv/PSPlay-Application-Hosting",
+      "author": "streamingdv",
+      "name": "PXPlay",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "versionExtractionRegEx": "v[\\d.]+_v([\\d.]+)",
+        "matchGroupToUse": "$1",
+        "versionDetection": false,
+        "apkFilterRegEx": "PXPlay_Android.*\\.apk",
+        "about": "PlayStation Remote Play client"
+      },
+      "categories": [
+        "Streaming"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub",
+      "meta": {
+        "excludeFromExport": true,
+        "urlOverride": "https://streamingdv.com"
+      }
+    },
+    {
+      "id": "476086958",
+      "url": "https://github.com/StevenMXZ/Adreno-Tools-Drivers",
+      "author": "StevenMXZ",
+      "name": "Adreno-Tools-Drivers",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "trackOnly": true,
+        "appName": "Adreno Tools Drivers",
+        "about": "Adreno GPU driver packages"
+      },
+      "categories": [
+        "Track Only"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "767644078",
+      "url": "https://github.com/GlazedBelmont/es-de-android-custom-systems",
+      "author": "GlazedBelmont",
+      "name": "ES-DE Custom Systems",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "trackOnly": true,
+        "autoApkFilterByArch": false,
+        "appName": "ES-DE Custom Systems",
+        "about": "Custom system definitions for ES-DE"
+      },
+      "categories": [
+        "Track Only"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "446453900",
+      "url": "https://github.com/bmdhacks/malisx2",
+      "author": "bmdhacks",
+      "name": "malisx2",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "trackOnly": true,
+        "appName": "malisx2",
+        "about": "Mali Vulkan drivers for ARMSX2"
+      },
+      "categories": [
+        "Track Only"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "994078275",
+      "url": "https://github.com/MrPurple666/purple-turnip",
+      "author": "MrPurple666",
+      "name": "Mr. Purple Turnip Drivers",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "trackOnly": true,
+        "appName": "Mr. Purple Turnip Drivers",
+        "about": "Custom Turnip GPU drivers"
+      },
+      "categories": [
+        "Track Only"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "904332840",
+      "url": "https://github.com/RJNY/Obtainium-Emulation-Pack",
+      "author": "RJNY",
+      "name": "Obtainium Emulation Pack",
+      "preferredApkIndex": 0,
+      "additionalSettings": {
+        "trackOnly": true,
+        "appName": "Obtainium Emulation Pack",
+        "about": "Curated emulator and handheld app configs"
+      },
+      "categories": [
+        "Track Only"
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub"
@@ -1421,326 +1741,6 @@
       "meta": {
         "excludeFromExport": true
       }
-    },
-    {
-      "id": "com.droiddeck.launcher",
-      "url": "https://github.com/Droid-Deck/DroidDeck",
-      "author": "Droid-Deck",
-      "name": "Droiddeck",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Steam client with Proton for Android"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "gamehub.lite",
-      "url": "https://github.com/Producdevity/gamehub-lite",
-      "author": "Producdevity",
-      "name": "GameHub Lite",
-      "preferredApkIndex": 4,
-      "additionalSettings": {
-        "verifyLatestTag": true,
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "about": "Windows game launcher for Android"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "gamehub.lite",
-      "url": "https://github.com/Producdevity/gamehub-lite",
-      "author": "Producdevity",
-      "name": "GameHub Lite (pre-release)",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "verifyLatestTag": true,
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "appName": "GameHub Lite (pre-release)",
-        "about": "Windows game launcher for Android (pre-release builds)"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "GameHub Lite (pre-release)",
-        "excludeFromExport": true
-      }
-    },
-    {
-      "id": "app.gamenative",
-      "url": "https://github.com/utkarshdalal/GameNative",
-      "author": "utkarshdalal",
-      "name": "GameNative",
-      "preferredApkIndex": 1,
-      "additionalSettings": {
-        "about": "Native Windows game compatibility layer"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "app.gameplay",
-      "url": "https://github.com/intercontinentalmassacre/Gameplay",
-      "author": "intercontinentalmassacre",
-      "name": "Gameplay",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "apkFilterRegEx": "Gameplay-modern-release\\.apk$",
-        "about": "GameNative fork for Windows and itch.io games with a dual-screen companion on Android handhelds"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "excludeFromExport": true
-      }
-    },
-    {
-      "id": "org.force9.starboard",
-      "url": "https://github.com/get-starboard/starboard",
-      "author": "get-starboard",
-      "name": "Starboard",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "apkFilterRegEx": "\\.apk$",
-        "about": "PortMaster game runner for Android"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "urlOverride": "https://get-starboard.app/"
-      }
-    },
-    {
-      "id": "com.winlator",
-      "url": "https://github.com/brunodev85/winlator",
-      "author": "brunodev85",
-      "name": "Winlator",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Windows app and game emulator for Android"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.winlator.cmod",
-      "url": "https://github.com/coffincolors/winlator",
-      "author": "coffincolors",
-      "name": "winlator",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "appName": "Winlator Cmod",
-        "about": "Winlator community mod"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub",
-      "meta": {
-        "nameOverride": "Winlator CMod"
-      }
-    },
-    {
-      "id": "com.winlator.ludashi",
-      "url": "https://github.com/StevenMXZ/Winlator-Ludashi",
-      "author": "StevenMXZ",
-      "name": "Winlator-Ludashi",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "apkFilterRegEx": "bionic-vanilla|vanilla-bionic",
-        "about": "Winlator fork with Ludashi optimizations"
-      },
-      "categories": [
-        "PC Emulation"
-      ],
-      "allowIdChange": true,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.limelight.noir",
-      "url": "https://github.com/ClassicOldSong/moonlight-android",
-      "author": "ClassicOldSong",
-      "name": "Artemis",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "includePrereleases": true,
-        "versionExtractionRegEx": "v?(.+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "about": "Game streaming client (Moonlight fork)"
-      },
-      "categories": [
-        "Streaming"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.limelight",
-      "url": "https://github.com/moonlight-stream/moonlight-android",
-      "author": "moonlight-stream",
-      "name": "Moonlight",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Game streaming client for NVIDIA GameStream and Sunshine"
-      },
-      "categories": [
-        "Streaming"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "com.limelight.qiin",
-      "url": "https://github.com/qiin2333/moonlight-vplus",
-      "author": "qiin2333",
-      "name": "Moonlight V+",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "about": "Game streaming client (Moonlight fork)"
-      },
-      "categories": [
-        "Streaming"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "793772977",
-      "url": "https://github.com/streamingdv/PSPlay-Application-Hosting",
-      "author": "streamingdv",
-      "name": "PXPlay",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "versionExtractionRegEx": "v[\\d.]+_v([\\d.]+)",
-        "matchGroupToUse": "$1",
-        "versionDetection": false,
-        "apkFilterRegEx": "PXPlay_Android.*\\.apk",
-        "about": "PlayStation Remote Play client"
-      },
-      "categories": [
-        "Streaming"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "meta": {
-        "excludeFromExport": true,
-        "urlOverride": "https://streamingdv.com"
-      }
-    },
-    {
-      "id": "476086958",
-      "url": "https://github.com/StevenMXZ/Adreno-Tools-Drivers",
-      "author": "StevenMXZ",
-      "name": "Adreno-Tools-Drivers",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "trackOnly": true,
-        "appName": "Adreno Tools Drivers",
-        "about": "Adreno GPU driver packages"
-      },
-      "categories": [
-        "Track Only"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "767644078",
-      "url": "https://github.com/GlazedBelmont/es-de-android-custom-systems",
-      "author": "GlazedBelmont",
-      "name": "ES-DE Custom Systems",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "trackOnly": true,
-        "autoApkFilterByArch": false,
-        "appName": "ES-DE Custom Systems",
-        "about": "Custom system definitions for ES-DE"
-      },
-      "categories": [
-        "Track Only"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "446453900",
-      "url": "https://github.com/bmdhacks/malisx2",
-      "author": "bmdhacks",
-      "name": "malisx2",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "trackOnly": true,
-        "appName": "malisx2",
-        "about": "Mali Vulkan drivers for ARMSX2"
-      },
-      "categories": [
-        "Track Only"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "994078275",
-      "url": "https://github.com/MrPurple666/purple-turnip",
-      "author": "MrPurple666",
-      "name": "Mr. Purple Turnip Drivers",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "trackOnly": true,
-        "appName": "Mr. Purple Turnip Drivers",
-        "about": "Custom Turnip GPU drivers"
-      },
-      "categories": [
-        "Track Only"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
-    },
-    {
-      "id": "904332840",
-      "url": "https://github.com/RJNY/Obtainium-Emulation-Pack",
-      "author": "RJNY",
-      "name": "Obtainium Emulation Pack",
-      "preferredApkIndex": 0,
-      "additionalSettings": {
-        "trackOnly": true,
-        "appName": "Obtainium Emulation Pack",
-        "about": "Curated emulator and handheld app configs"
-      },
-      "categories": [
-        "Track Only"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub"
     }
   ],
   "settings": {

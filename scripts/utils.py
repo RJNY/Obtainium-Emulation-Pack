@@ -46,11 +46,11 @@ def should_include_app(app: dict[str, Any]) -> bool:
 
 
 def app_sort_key(app: dict[str, Any]) -> tuple[int, str]:
-    """Sort by the first category in menu order, then by name."""
+    """Sort by the first category in menu order, then by display name, matching the README."""
     categories = app.get("categories") or []
     category = categories[0] if categories else ""
     rank = CATEGORIES.index(category) if category in CATEGORIES else len(CATEGORIES)
-    return rank, app.get("name", "").casefold()
+    return rank, get_display_name(app).casefold()
 
 
 def get_display_name(app: dict[str, Any]) -> str:

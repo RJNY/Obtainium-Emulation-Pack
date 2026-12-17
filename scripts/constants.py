@@ -14,10 +14,10 @@ GITHUB_NOREPLY_SUFFIX = "@users.noreply.github.com"
 CATEGORIES = [
     "Emulator",
     "Frontend",
-    "Utilities",
     "PC Emulation",
     "Streaming",
     "Track Only",
+    "Utilities",
 ]
 
 # Valid overrideSource values (runtime type names from Obtainium)
