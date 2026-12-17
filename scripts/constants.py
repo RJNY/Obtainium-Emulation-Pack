@@ -20,6 +20,25 @@ CATEGORIES = [
     "Utilities",
 ]
 
+APP_KEY_ORDER = [
+    "id",
+    "url",
+    "author",
+    "name",
+    "preferredApkIndex",
+    "additionalSettings",
+    "categories",
+    "allowIdChange",
+    "overrideSource",
+    "meta",
+]
+
+# Omitted from src/applications.json when equal, restored at export. Obtainium reads a missing preferredApkIndex as -1.
+APP_FIELD_DEFAULTS: dict[str, Any] = {
+    "preferredApkIndex": 0,
+    "allowIdChange": False,
+}
+
 # Valid overrideSource values (runtime type names from Obtainium)
 VALID_SOURCES = {
     "GitHub",

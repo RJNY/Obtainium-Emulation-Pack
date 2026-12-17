@@ -4,7 +4,12 @@ import argparse
 import json
 from typing import Any
 
-from utils import get_additional_settings, should_include_app, stringify_additional_settings
+from utils import (
+    get_additional_settings,
+    hydrate_app_fields,
+    should_include_app,
+    stringify_additional_settings,
+)
 
 
 def minify_json(input_file: str, output_file: str) -> None:
@@ -15,7 +20,7 @@ def minify_json(input_file: str, output_file: str) -> None:
         filtered_apps = []
         for app in data["apps"]:
             if should_include_app(app):
-                app_copy = app.copy()
+                app_copy = hydrate_app_fields(app)
                 app_copy.pop("meta", None)
                 settings = get_additional_settings(app_copy)
                 source = app_copy.get("overrideSource")

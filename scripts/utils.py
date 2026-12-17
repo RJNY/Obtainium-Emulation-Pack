@@ -8,7 +8,15 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from constants import CATEGORIES, OBTAINIUM_SCHEME, REDIRECT_URL, SETTINGS_SCHEMA, SOURCE_HOST_MAP
+from constants import (
+    APP_FIELD_DEFAULTS,
+    APP_KEY_ORDER,
+    CATEGORIES,
+    OBTAINIUM_SCHEME,
+    REDIRECT_URL,
+    SETTINGS_SCHEMA,
+    SOURCE_HOST_MAP,
+)
 
 
 def load_dotenv() -> None:
@@ -61,6 +69,28 @@ def get_application_url(app: dict[str, Any]) -> str:
     return app.get("meta", {}).get("urlOverride") or app.get("url", "")
 
 
+def order_app_keys(app: dict[str, Any]) -> dict[str, Any]:
+    ordered = {key: app[key] for key in APP_KEY_ORDER if key in app}
+    ordered.update({key: value for key, value in app.items() if key not in ordered})
+    return ordered
+
+
+def hydrate_app_fields(app: dict[str, Any]) -> dict[str, Any]:
+    """Copy of app with omitted top-level defaults restored, in canonical key order."""
+    return order_app_keys({**APP_FIELD_DEFAULTS, **app})
+
+
+def is_app_field_default(key: str, value: Any) -> bool:
+    if key not in APP_FIELD_DEFAULTS:
+        return False
+    default = APP_FIELD_DEFAULTS[key]
+    return type(value) is type(default) and value == default
+
+
+def strip_app_field_defaults(app: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in app.items() if not is_app_field_default(key, value)}
+
+
 def get_additional_settings(app: dict[str, Any]) -> dict[str, Any]:
     """Return additionalSettings as a dict, whether stored as object or JSON string."""
     raw = app.get("additionalSettings", {})
@@ -100,6 +130,7 @@ def stringify_additional_settings(
 
 
 def make_obtainium_link(app: dict[str, Any]) -> str:
+    app = hydrate_app_fields(app)
     settings = get_additional_settings(app)
     source = app.get("overrideSource")
     payload = {
