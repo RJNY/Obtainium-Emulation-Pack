@@ -6,19 +6,9 @@ import re
 import sys
 from pathlib import Path
 
+from constants import CATEGORIES
 from package_id import format_detection_message, resolve_package_id
-from utils import detect_source_from_url, load_dotenv
-
-CATEGORIES = [
-    "Emulator",
-    "Frontend",
-    "Utilities",
-    "PC Emulation",
-    "Streaming",
-    "Track Only",
-]
-
-
+from utils import app_sort_key, detect_source_from_url, load_dotenv
 
 
 def extract_github_info(url: str) -> tuple[str, str] | None:
@@ -267,6 +257,7 @@ def main() -> int:
             return 0
 
     data["apps"].append(app_entry)
+    data["apps"].sort(key=app_sort_key)
 
     with open(apps_file, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)

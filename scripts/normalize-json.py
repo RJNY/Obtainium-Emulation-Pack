@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize key order and backfill defaults in applications.json."""
+"""Sort by category and name, order keys and backfill defaults in applications.json."""
 
 import json
 import sys
@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from constants import SETTINGS_SCHEMA, SRC_FILE
+from utils import app_sort_key
 
 KEY_ORDER = [
     "id",
@@ -73,6 +74,10 @@ def normalize(input_path: str) -> int:
             changes += 1
 
         apps[i] = normalized
+
+    data["apps"] = sorted(apps, key=app_sort_key)
+    if data["apps"] != apps:
+        print(f"Sorted apps by category and name in {path}")
 
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)

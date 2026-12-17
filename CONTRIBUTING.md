@@ -35,7 +35,7 @@ scripts/
   generate-table.py              # Generates the README table
   generate-readme.py             # Stitches markdown files into README
   minify-json.py                 # Creates the release JSON
-  normalize-json.py              # Normalize key order and backfill defaults
+  normalize-json.py              # Sort by category and name, order keys and backfill defaults
   process-test-results.py        # Processes scheduled test results, manages GitHub issues
   release.py                     # Automated release workflow (tag, push, gh release)
 pages/
@@ -175,7 +175,7 @@ Run `just` to see all available commands. Recipes with `*args` accept `-h` for h
 | ----------------------------- | ----------------------------------------------------------- |
 | `just add-app`                | Interactive CLI to add a new app                            |
 | `just validate`               | Validate applications.json (structure, regex, source types) |
-| `just normalize`              | Normalize key order and backfill defaults                   |
+| `just normalize`              | Sort by category and name, order keys and backfill defaults |
 | `just test`                   | Live-test all app configs resolve to downloadable APKs      |
 | `just test AppName`           | Live-test a single app by name (partial match)              |
 | `just test --verbose --apks`   | Live-test all apps with full APK URL details                |
@@ -218,10 +218,10 @@ Apps are organized into categories that appear as sections in the README table:
 | -------------- | ---------------------------------------------------------------- |
 | `Emulator`     | Console/handheld emulators (Dolphin, RetroArch, PPSSPP, etc.)    |
 | `Frontend`     | Emulator launchers and game library managers (Daijisho, Pegasus) |
-| `Utilities`    | Helper apps (Syncthing, OdinTools, LED controllers, etc.)        |
 | `PC Emulation` | Windows/PC game layers (Winlator, etc.)                          |
 | `Streaming`    | Game streaming clients (Moonlight, etc.)                         |
 | `Track Only`   | Version tracking without APK downloads (drivers, meta-packages)  |
+| `Utilities`    | Helper apps (Syncthing, OdinTools, LED controllers, etc.)        |
 
 An app can belong to multiple categories.
 
