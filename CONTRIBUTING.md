@@ -240,6 +240,7 @@ Apps are organized into categories that appear as sections in the README table:
 | -------------- | ---------------------------------------------------------------- |
 | `Emulator`     | Console/handheld emulators (Dolphin, RetroArch, PPSSPP, etc.)    |
 | `Frontend`     | Emulator launchers and game library managers (Daijisho, Pegasus) |
+| `Launchers`    | Apps that launch other apps or games (Quiver, PokeDaisy)         |
 | `PC Emulation` | Windows/PC game layers (Winlator, etc.)                          |
 | `Streaming`    | Game streaming clients (Moonlight, etc.)                         |
 | `Track Only`   | Version tracking without APK downloads (drivers, meta-packages)  |

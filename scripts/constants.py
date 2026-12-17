@@ -30,6 +30,7 @@ GITHUB_NOREPLY_SUFFIX = "@users.noreply.github.com"
 CATEGORIES = [
     "Emulator",
     "Frontend",
+    "Launchers",
     "PC Emulation",
     "Streaming",
     "Track Only",
