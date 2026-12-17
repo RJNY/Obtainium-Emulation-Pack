@@ -3,6 +3,7 @@
 import json
 import sys
 from collections import defaultdict
+from pathlib import Path
 from typing import Any
 
 from utils import get_application_url, get_display_name, make_obtainium_link, should_include_app
@@ -58,8 +59,9 @@ def main(input_file: str, output_file: str) -> None:
     apps = data.get("apps", [])
     markdown = generate_category_tables(apps)
 
-    with open(output_file, "w", encoding="utf-8") as f:
-        f.write(markdown)
+    output_path = Path(output_file)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(markdown, encoding="utf-8")
 
     print(f"Category-based markdown table written to {output_file}")
 

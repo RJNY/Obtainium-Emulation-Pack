@@ -9,8 +9,8 @@ _generate-help:
     @echo '{{BOLD}}subcommands:{{NORMAL}}'
     @echo '  {{GREEN}}just generate{{NORMAL}}              {{DIM}}Generate all output files{{NORMAL}}'
     @echo '  {{GREEN}}just generate help{{NORMAL}}         {{DIM}}Show this help{{NORMAL}}'
-    @echo '  {{GREEN}}just generate table{{NORMAL}}        {{DIM}}Generate markdown table{{NORMAL}}'
-    @echo '  {{GREEN}}just generate readme{{NORMAL}}       {{DIM}}Generate README (includes table){{NORMAL}}'
+    @echo '  {{GREEN}}just generate table{{NORMAL}}        {{DIM}}Generate markdown table into out/table.md{{NORMAL}}'
+    @echo '  {{GREEN}}just generate readme{{NORMAL}}       {{DIM}}Preview the README in out/README.md{{NORMAL}}'
     @echo '  {{GREEN}}just generate json{{NORMAL}}         {{DIM}}Generate the release JSON{{NORMAL}}'
 
 [private]
@@ -18,13 +18,13 @@ _generate-all: _generate-readme _generate-json
 
 [private]
 _generate-table:
-    @python scripts/generate-table.py src/applications.json ./pages/table.md
+    @python scripts/generate-table.py src/applications.json ./out/table.md
 
 [private]
 _generate-readme: _generate-table
     @python scripts/generate-readme.py \
         ./pages/header.md \
-        ./pages/table.md \
+        ./out/table.md \
         ./pages/faq.md \
         ./pages/footer.md
 

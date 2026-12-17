@@ -4,7 +4,7 @@ from typing import Any, NamedTuple
 
 SRC_FILE = "src/applications.json"
 PAGES_DIR = "pages"
-TABLE_FILE = "pages/table.md"
+TABLE_FILE = "out/table.md"
 
 REDIRECT_URL = "https://apps.obtainium.imranr.dev/redirect"
 OBTAINIUM_SCHEME = "obtainium://app/"
