@@ -346,6 +346,27 @@ def _find_release_with_apks(
     return None, []
 
 
+def _repo_status_warnings(repo_info: dict[str, Any], owner: str, repo: str) -> list[str]:
+    """A moved repo still resolves through a redirect, so it only shows up here."""
+    warnings = []
+    full_name = repo_info.get("full_name", "")
+    if full_name and full_name.lower() != f"{owner}/{repo}".lower():
+        warnings.append(f"Repo moved to {full_name}: update url (and author if the owner changed)")
+    if repo_info.get("archived"):
+        warnings.append("Repo is archived: no new releases expected")
+    return warnings
+
+
+def _fetch_repo_warnings(
+    api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
+) -> list[str]:
+    try:
+        repo_info = fetch_json(api_url, headers=headers, allow_insecure=insecure).json()
+    except Exception as e:
+        return [f"Could not check repo status: {e}"]
+    return _repo_status_warnings(repo_info, owner, repo)
+
+
 def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     result = TestResult(app["name"], app["id"], "GitHub", app["url"])
     insecure = settings.get("allowInsecure", False)
@@ -370,6 +391,9 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     remaining = response.headers.get("x-ratelimit-remaining", "")
     if remaining and int(remaining) < 10:
         result.warnings.append(f"GitHub API rate limit low: {remaining} remaining")
+
+    repo_api_url = f"https://api.github.com/repos/{owner}/{repo}"
+    result.warnings.extend(_fetch_repo_warnings(repo_api_url, owner, repo, github_headers(), insecure))
 
     if not releases:
         result.error = "No releases found"
@@ -422,6 +446,9 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     except Exception as e:
         result.error = f"Codeberg API error: {e}"
         return result
+
+    repo_api_url = f"https://{host}/api/v1/repos/{owner}/{repo}"
+    result.warnings.extend(_fetch_repo_warnings(repo_api_url, owner, repo, None, insecure))
 
     if not releases:
         result.error = "No releases found"
