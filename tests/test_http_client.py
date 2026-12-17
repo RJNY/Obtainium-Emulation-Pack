@@ -17,19 +17,27 @@ class TimeoutRetryTest(unittest.TestCase):
         with mock.patch.object(http_client, "_read_response", side_effect=outcomes) as read:
             return read, http_client.fetch("https://example.com")
 
-    def test_retries_once_after_a_timeout(self) -> None:
+    def test_retries_after_a_timeout(self) -> None:
         read, response = self._fetch_with(TimeoutError(), OK)
         self.assertEqual(read.call_count, 2)
         self.assertEqual(response, OK)
-        self.sleep.assert_called_once_with(http_client.TIMEOUT_RETRY_DELAY_SECONDS)
+        self.sleep.assert_called_once_with(http_client.TIMEOUT_RETRY_DELAYS_SECONDS[0])
+
+    def test_backs_off_between_retries(self) -> None:
+        read, response = self._fetch_with(TimeoutError(), TimeoutError(), OK)
+        self.assertEqual(read.call_count, 3)
+        self.assertEqual(response, OK)
+        delays = [call.args[0] for call in self.sleep.call_args_list]
+        self.assertEqual(delays, list(http_client.TIMEOUT_RETRY_DELAYS_SECONDS))
 
     def test_retries_a_wrapped_timeout(self) -> None:
         read, _ = self._fetch_with(URLError(TimeoutError()), OK)
         self.assertEqual(read.call_count, 2)
 
-    def test_gives_up_after_the_retry(self) -> None:
+    def test_gives_up_after_the_last_retry(self) -> None:
+        attempts = len(http_client.TIMEOUT_RETRY_DELAYS_SECONDS) + 1
         with self.assertRaises(TimeoutError):
-            self._fetch_with(TimeoutError(), TimeoutError())
+            self._fetch_with(*[TimeoutError()] * attempts)
 
     def test_does_not_retry_other_errors(self) -> None:
         error = HTTPError("https://example.com", 404, "Not Found", {}, None)

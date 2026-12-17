@@ -1,4 +1,4 @@
-"""HTTP fetches that identify as Obtainium and retry once on timeout."""
+"""HTTP fetches that identify as Obtainium and retry timeouts with backoff."""
 
 import json
 import os
@@ -12,8 +12,7 @@ from urllib.request import Request, urlopen
 from constants import USER_AGENT
 
 REQUEST_TIMEOUT = 30
-TIMEOUT_RETRIES = 1
-TIMEOUT_RETRY_DELAY_SECONDS = 2
+TIMEOUT_RETRY_DELAYS_SECONDS = (5, 30)
 
 
 @dataclass(frozen=True)
@@ -68,14 +67,14 @@ def _is_timeout(error: OSError) -> bool:
 
 
 def _read_with_timeout_retry(req: Request, timeout: int, ctx: ssl.SSLContext) -> Response:
-    """Retry only timeouts: some hosts (e.g. purei.org) stall intermittently, other errors are real."""
-    for _ in range(TIMEOUT_RETRIES):
+    """Retry only timeouts, backing off: purei.org has stalled for over a minute. Other errors are real."""
+    for delay in TIMEOUT_RETRY_DELAYS_SECONDS:
         try:
             return _read_response(req, timeout, ctx)
         except OSError as error:
             if not _is_timeout(error):
                 raise
-            time.sleep(TIMEOUT_RETRY_DELAY_SECONDS)
+            time.sleep(delay)
     return _read_response(req, timeout, ctx)
 
 
