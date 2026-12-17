@@ -31,7 +31,7 @@ from typing import Any
 
 from constants import GITHUB_NOREPLY_SUFFIX
 from help_formatter import StyledHelpFormatter
-from utils import get_additional_settings, get_application_url, get_display_name, load_dotenv, make_obtainium_link, should_include_app
+from utils import get_additional_settings, get_application_url, get_display_name, hydrate_app_fields, load_dotenv, make_obtainium_link, should_include_app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACK_JSON = REPO_ROOT / "obtainium-emulation-pack-latest.json"
@@ -194,8 +194,8 @@ def load_apps_from_file() -> dict[str, dict[str, Any]]:
 
 
 def normalize_app_for_comparison(app: dict[str, Any]) -> dict[str, Any]:
-    """Parse additionalSettings and strip meta so formatting-only changes are ignored."""
-    normalized = {k: v for k, v in app.items() if k != "meta"}
+    """Parse additionalSettings, restore omitted defaults and strip meta so formatting-only changes are ignored."""
+    normalized = {k: v for k, v in hydrate_app_fields(app).items() if k != "meta"}
     normalized["additionalSettings"] = get_additional_settings(normalized)
     return normalized
 
