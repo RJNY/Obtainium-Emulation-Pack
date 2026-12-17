@@ -382,6 +382,7 @@ def format_contributor(name: str, username: str | None) -> str:
     return name
 
 
+README_BOT_NAME = "github-actions[bot]"
 TRAILING_PR = re.compile(r"\s*\(#(\d+)\)\s*$")
 MERGE_PR = re.compile(r"^Merge pull request #(\d+)\b")
 
@@ -456,6 +457,10 @@ def summary_line(sha: str, name: str, email: str, subject: str, logins: dict[str
     return f"- {subject} | {credit}"
 
 
+def is_summary_noise(name: str, subject: str) -> bool:
+    return not subject or name == README_BOT_NAME or subject.startswith(("Merge ", "release:"))
+
+
 def get_summary_lines(since_tag: str | None) -> list[str]:
     logins = load_commit_logins(since_tag)
     pulls = load_pull_requests(since_tag)
@@ -465,7 +470,7 @@ def get_summary_lines(since_tag: str | None) -> list[str]:
         if len(parts) != 4:
             continue
         sha, name, email, subject = (part.strip() for part in parts)
-        if not subject or subject.startswith("Merge ") or subject.startswith("release:"):
+        if is_summary_noise(name, subject):
             continue
         lines.append(summary_line(sha, name, email, subject, logins, pulls))
     return lines

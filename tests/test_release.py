@@ -52,6 +52,19 @@ class DiffAppsTest(unittest.TestCase):
         self.assertEqual((added, _names(changed), removed), ([], ["Renamed Emu"], []))
 
 
+class SummaryNoiseTest(unittest.TestCase):
+    def test_readme_bot_commits_are_skipped_whatever_the_message(self) -> None:
+        self.assertTrue(release.is_summary_noise("github-actions[bot]", "auto(bot): regenerate README"))
+        self.assertTrue(release.is_summary_noise("github-actions[bot]", "chore: regenerate README"))
+
+    def test_merges_and_release_commits_are_skipped(self) -> None:
+        self.assertTrue(release.is_summary_noise("Richard Macias", "Merge pull request #1 from a/b"))
+        self.assertTrue(release.is_summary_noise("Richard Macias", "release: v9.0.0"))
+
+    def test_human_commits_are_kept(self) -> None:
+        self.assertFalse(release.is_summary_noise("Richard Macias", "add Azahar RF"))
+
+
 class VersionTest(unittest.TestCase):
     def test_suggests_next_versions(self) -> None:
         self.assertEqual(release.suggest_versions("v8.2.0"), {"patch": "v8.2.1", "minor": "v8.3.0", "major": "v9.0.0"})
