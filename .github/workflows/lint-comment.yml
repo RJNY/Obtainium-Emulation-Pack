@@ -1,0 +1,78 @@
+name: Lint comment
+
+# Runs after CI so it can comment on fork PRs. It never checks out PR code: it only reads CI's lint-report artifact.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    name: Comment lint results on the PR
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      MARKER: "<!-- lint-comment -->"
+    steps:
+      - name: Download lint report
+        id: report
+        run: |
+          if gh run download "$RUN_ID" --repo "$REPO" --name lint-report --dir lint-report; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "CI produced no lint report (it stopped before linting). Nothing to comment."
+          fi
+
+      - name: Post or update the comment
+        if: steps.report.outputs.found == 'true'
+        run: |
+          pr=$(tr -dc '0-9' < lint-report/pr-number)
+          status=$(tr -dc '0-9' < lint-report/status)
+          if [ -z "$pr" ] || [ -z "$status" ]; then
+            echo "Lint report is incomplete. Nothing to comment."
+            exit 0
+          fi
+
+          pr_head=$(gh pr view "$pr" --repo "$REPO" --json headRefOid --jq .headRefOid)
+          if [ "$pr_head" != "$HEAD_SHA" ]; then
+            echo "PR #$pr has moved on from $HEAD_SHA (now $pr_head). A newer CI run will comment."
+            exit 0
+          fi
+
+          existing=$(gh api --paginate "repos/$REPO/issues/$pr/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$MARKER\"))) | .id" | head -n 1)
+
+          if [ "$status" = "0" ]; then
+            if [ -z "$existing" ]; then
+              echo "Lint passed and there is no earlier comment. Nothing to post."
+              exit 0
+            fi
+            printf '%s\n**Lint passes** as of %s.\n' "$MARKER" "$HEAD_SHA" > body.md
+          else
+            {
+              echo "$MARKER"
+              echo "**Lint found problems** in $HEAD_SHA. Fix them and push again:"
+              echo ""
+              echo '````text'
+              head -c 60000 lint-report/output.txt
+              echo '````'
+              echo ""
+              echo "Run \`just lint\` to check locally. Many fixes are automatic with \`ruff check --fix scripts tests\`."
+            } > body.md
+          fi
+
+          if [ -n "$existing" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$existing" -F body=@body.md > /dev/null
+            echo "Updated comment $existing on PR #$pr"
+          else
+            gh api --method POST "repos/$REPO/issues/$pr/comments" -F body=@body.md > /dev/null
+            echo "Commented on PR #$pr"
+          fi

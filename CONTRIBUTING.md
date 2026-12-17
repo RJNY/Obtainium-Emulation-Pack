@@ -154,7 +154,7 @@ If a site genuinely requires something different, set `requestHeader` on that on
 Pull requests and pushes to `main` are checked by GitHub Actions (`ci.yml`, single job):
 
 1. **Generated-file guard** (PRs only) - fails if the PR edits `README.md` or `pages/table.md`
-2. **Lint** - `ruff check` on `scripts/` and `tests/`, at the version pinned in `requirements-dev.txt`
+2. **Lint** - `ruff check` on `scripts/` and `tests/`, at the version pinned in `requirements-dev.txt`. Problems show inline on the PR's changed files, and `lint-comment.yml` posts them as a PR comment that it updates on each push. The job still runs the remaining steps, then fails at the end if lint failed
 3. **Unit tests** - offline tests for the scripts in `tests/`
 4. **Validate** - structural checks, regex syntax, source types
 5. **Test** - verifies all app configs resolve to real APKs

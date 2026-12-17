@@ -43,9 +43,28 @@ jobs:
           fi
 
       - name: Lint
+        id: lint
+        continue-on-error: true
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           pip install --quiet -r requirements-dev.txt
-          ruff check scripts tests
+          mkdir -p lint-report
+          echo "$PR_NUMBER" > lint-report/pr-number
+          ruff check --output-format=github scripts tests || true
+          set +e
+          ruff check --output-format=concise scripts tests > lint-report/output.txt
+          status=$?
+          echo "$status" > lint-report/status
+          exit "$status"
+
+      - name: Upload lint report
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-report
+          path: lint-report/
+          retention-days: 7
 
       - name: Unit tests
         run: python -m unittest discover -s tests -t .
@@ -81,3 +100,9 @@ jobs:
             exit 1
           fi
           echo "src/apps is normalized."
+
+      - name: Fail if lint failed
+        if: steps.lint.outcome == 'failure'
+        run: |
+          echo "ruff found problems. See the Lint step, or run 'just lint' locally."
+          exit 1
