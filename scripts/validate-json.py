@@ -25,14 +25,12 @@ REQUIRED_FIELDS = {"id", "url", "author", "name"}
 
 VALID_META_KEYS = {
     "excludeFromExport",
-    "excludeFromTable",
     "nameOverride",
     "urlOverride",
 }
 
 META_TYPO_MAP = {
     "exludeFromExport": "excludeFromExport",
-    "exludeFromTable": "excludeFromTable",
     "nameOveride": "nameOverride",
     "urlOveride": "urlOverride",
 }

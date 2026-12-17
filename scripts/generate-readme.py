@@ -25,11 +25,9 @@ TABLE_HEADER = [
 ]
 
 
-def _group_table_apps_by_category(apps: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+def _group_apps_by_category(apps: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     grouped: defaultdict[str, list[dict[str, Any]]] = defaultdict(list)
     for app in apps:
-        if app.get("meta", {}).get("excludeFromTable", False):
-            continue
         for category in app.get("categories", []):
             grouped[category].append(app)
     return {category: grouped[category] for category in sorted(grouped)}
@@ -43,7 +41,7 @@ def _table_row(app: dict[str, Any]) -> str:
 
 def generate_category_tables(apps: list[dict[str, Any]]) -> str:
     lines = list(TABLE_INTRO)
-    for category, category_apps in _group_table_apps_by_category(apps).items():
+    for category, category_apps in _group_apps_by_category(apps).items():
         lines.append(f"### {category}\n")
         lines.extend(TABLE_HEADER)
         lines.extend(_table_row(app) for app in sorted(category_apps, key=lambda app: get_display_name(app).lower()))

@@ -217,7 +217,6 @@ These fields in the `meta` object control how apps are processed:
 | Field                 | Type   | Default | Description                                                                     |
 | --------------------- | ------ | ------- | ------------------------------------------------------------------------------- |
 | `excludeFromExport`   | bool   | `false` | Table-only: keep the README row and install link, omit from the release JSON.   |
-| `excludeFromTable`    | bool   | `false` | Omit from the README table.                                                     |
 | `nameOverride`        | string | `null`  | Override the display name in the README table. Also sets the app's file name.   |
 | `urlOverride`         | string | `null`  | Override the homepage link in the README table.                                 |
 
