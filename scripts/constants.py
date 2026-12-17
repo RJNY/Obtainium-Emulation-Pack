@@ -6,7 +6,6 @@ from typing import Any, NamedTuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 APPS_DIR = REPO_ROOT / "src" / "apps"
 SETTINGS_FILE = REPO_ROOT / "src" / "settings.json"
-LEGACY_APPS_FILE = REPO_ROOT / "src" / "applications.json"
 PACK_JSON = REPO_ROOT / "obtainium-emulation-pack-latest.json"
 
 REDIRECT_URL = "https://apps.obtainium.imranr.dev/redirect"

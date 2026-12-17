@@ -29,7 +29,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from constants import APPS_DIR, GITHUB_NOREPLY_SUFFIX, LEGACY_APPS_FILE, PACK_JSON, REPO_ROOT
+from constants import APPS_DIR, GITHUB_NOREPLY_SUFFIX, PACK_JSON, REPO_ROOT
 from help_formatter import StyledHelpFormatter
 from pack import PackError, app_slug, load_apps, repo_relative
 from utils import (
@@ -211,12 +211,6 @@ def _list_app_files_at_ref(ref: str) -> list[str]:
     return [f"{apps_dir}/{name}" for name in result.stdout.splitlines() if name.endswith(".json")]
 
 
-def _load_legacy_apps_at_ref(ref: str) -> list[dict[str, Any]]:
-    """Tags cut before the one-file-per-app split keep every app in src/applications.json."""
-    [legacy] = _read_json_files_at_ref(ref, [repo_relative(LEGACY_APPS_FILE)])
-    return legacy.get("apps", [])
-
-
 def _check_ref_exists(ref: str) -> None:
     result = run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], capture=True, check=False)
     if result.returncode != 0:
@@ -225,11 +219,7 @@ def _check_ref_exists(ref: str) -> None:
 
 def load_apps_from_ref(ref: str) -> dict[str, dict[str, Any]]:
     _check_ref_exists(ref)
-    app_files = _list_app_files_at_ref(ref)
-    if app_files:
-        apps = _read_json_files_at_ref(ref, app_files)
-    else:
-        apps = _load_legacy_apps_at_ref(ref)
+    apps = _read_json_files_at_ref(ref, _list_app_files_at_ref(ref))
     return {app_slug(app): app for app in apps}
 
 

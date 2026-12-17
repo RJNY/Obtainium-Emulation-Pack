@@ -6,7 +6,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-from constants import APPS_DIR, LEGACY_APPS_FILE, REPO_ROOT, SETTINGS_FILE, SETTINGS_SCHEMA
+from constants import APPS_DIR, REPO_ROOT, SETTINGS_FILE, SETTINGS_SCHEMA
 from utils import get_display_name, order_app_keys, order_keys, strip_app_field_defaults
 
 SETTINGS_KEY_ORDER = list(SETTINGS_SCHEMA)
@@ -51,11 +51,6 @@ def read_json(path: Path) -> Any:
 
 
 def load_app_files(apps_dir: Path = APPS_DIR) -> list[tuple[Path, dict[str, Any]]]:
-    if LEGACY_APPS_FILE.exists():
-        raise PackError(
-            f"{repo_relative(LEGACY_APPS_FILE)} was replaced by one file per app in {repo_relative(APPS_DIR)}/. "
-            "Move its apps there."
-        )
     if not apps_dir.is_dir():
         raise PackError(f"{repo_relative(apps_dir)} not found")
     app_files = []

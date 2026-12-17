@@ -2,7 +2,6 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 import pack
 from tests.fixtures import make_app
@@ -48,34 +47,24 @@ class NormalizeAppTest(unittest.TestCase):
 
 class LoadAppFilesTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp())
-        self.apps_dir = self.tmp / "apps"
-        self.apps_dir.mkdir()
-
-    def _patch_legacy_file(self, path: Path) -> mock._patch:
-        return mock.patch.object(pack, "LEGACY_APPS_FILE", path)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.apps_dir = Path(tmp.name)
 
     def test_loads_files_sorted_by_name(self) -> None:
         for name in ("b", "a"):
             (self.apps_dir / f"{name}.json").write_text(json.dumps(make_app(name=name)))
-        with self._patch_legacy_file(self.tmp / "missing.json"):
-            names = [app["name"] for app in pack.load_apps(self.apps_dir)]
+        names = [app["name"] for app in pack.load_apps(self.apps_dir)]
         self.assertEqual(names, ["a", "b"])
-
-    def test_rejects_legacy_applications_json(self) -> None:
-        legacy = self.tmp / "applications.json"
-        legacy.write_text("{}")
-        with self._patch_legacy_file(legacy), self.assertRaisesRegex(pack.PackError, "was replaced"):
-            pack.load_apps(self.apps_dir)
 
     def test_rejects_invalid_json(self) -> None:
         (self.apps_dir / "bad.json").write_text("{")
-        with self._patch_legacy_file(self.tmp / "missing.json"), self.assertRaisesRegex(pack.PackError, "invalid JSON"):
+        with self.assertRaisesRegex(pack.PackError, "invalid JSON"):
             pack.load_apps(self.apps_dir)
 
     def test_rejects_non_object(self) -> None:
         (self.apps_dir / "list.json").write_text("[]")
-        with self._patch_legacy_file(self.tmp / "missing.json"), self.assertRaisesRegex(pack.PackError, "one app object"):
+        with self.assertRaisesRegex(pack.PackError, "one app object"):
             pack.load_apps(self.apps_dir)
 
 

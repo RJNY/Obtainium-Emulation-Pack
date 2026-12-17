@@ -172,7 +172,7 @@ If your branch is older than this change and edits the README, take `main`'s cop
 
 Each app lives in its own file under `src/apps/`, so two pull requests that add different apps never touch the same file. There's no ordering to maintain: the README sorts the table itself.
 
-If your branch is older than this change, merging `main` gives you a modify/delete conflict on `src/applications.json`. Move your app into its own file in `src/apps/`, then `git rm src/applications.json`. Validation fails while that file exists.
+If your branch is older than this change, merging `main` gives you a modify/delete conflict on `src/applications.json`. Move your app into its own file in `src/apps/`, then `git rm src/applications.json`.
 
 ### The release JSON is not committed
 
