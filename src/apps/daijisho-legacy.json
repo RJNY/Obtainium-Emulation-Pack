@@ -5,7 +5,7 @@
   "name": "Daijishō (Legacy)",
   "additionalSettings": {
     "appName": "Daijishō (Legacy)",
-    "about": "Last GitHub APK is 1.5.0 (January 2026). Newer builds are Play-only. Do not install this over a Play copy."
+    "about": "Emulation frontend. Last GitHub APK is 1.5.0 (January 2026). Newer builds are Play-only. Do not install this over a Play copy."
   },
   "categories": [
     "Frontend"
