@@ -590,12 +590,13 @@ def main() -> None:
         print()
         print("  Assets:")
         print(f"    - obtainium-emulation-pack-{version}.json")
+        print(f"    - {PACK_JSON.name}")
         print()
         return
 
     if not PACK_JSON.exists():
         print(f"Error: Expected artifact not found: {PACK_JSON}")
-        print("Did you run `just build` first?")
+        print("Run `just generate json` first.")
         sys.exit(1)
 
     app_count = get_app_count(PACK_JSON)
@@ -626,7 +627,7 @@ def main() -> None:
 
     try:
         create_tag(version)
-        create_github_release(version, notes, versioned_copies)
+        create_github_release(version, notes, [*versioned_copies, PACK_JSON])
 
         print()
         print(f"Release {version} created successfully!")

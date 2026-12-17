@@ -32,6 +32,14 @@ jobs:
           python scripts/generate-readme.py ./pages/header.md ./pages/table.md ./pages/faq.md ./pages/footer.md
           python scripts/minify-json.py src/applications.json obtainium-emulation-pack-latest.json
 
+      - name: Upload release JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: obtainium-emulation-pack-latest
+          path: obtainium-emulation-pack-latest.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Check generated files are up to date
         run: |
           if [ -n "$(git diff --name-only)" ]; then

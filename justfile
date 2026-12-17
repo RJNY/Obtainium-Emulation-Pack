@@ -21,7 +21,7 @@ build: validate normalize generate
 
 # Tag, push, and create a GitHub release
 [group('Release')]
-release *args:
+release *args: _generate-json
     @python scripts/release.py {{ args }}
 
 # Validate applications.json for errors (structure, regex syntax, source types)
@@ -55,7 +55,7 @@ adb-screenshot:
 
 # Push a release JSON to the connected Android device's Downloads folder
 [group('ADB')]
-adb-push:
+adb-push: _generate-json
     @adb push obtainium-emulation-pack-latest.json /sdcard/Download/obtainium-emulation-pack-latest.json
 
 # Generate output files
