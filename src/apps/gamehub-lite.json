@@ -9,7 +9,7 @@
     "versionExtractionRegEx": "v?(.+)",
     "matchGroupToUse": "$1",
     "versionDetection": false,
-    "about": "Windows game launcher for Android"
+    "about": "Windows game launcher"
   },
   "categories": [
     "PC Emulation"

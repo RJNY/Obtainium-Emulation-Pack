@@ -7,7 +7,7 @@
     "includePrereleases": true,
     "verifyLatestTag": true,
     "apkFilterRegEx": "jarngreipr-[\\d.]+\\.apk$",
-    "about": "Dual-screen Android launcher"
+    "about": "Dual-screen launcher"
   },
   "categories": [
     "Utilities"

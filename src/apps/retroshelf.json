@@ -4,7 +4,7 @@
   "author": "retroshelf-org",
   "name": "retroshelf",
   "additionalSettings": {
-    "about": "Logs emulator sessions and uploads them to a retroshelf profile"
+    "about": "Emulator play-session tracker"
   },
   "categories": [
     "Utilities"

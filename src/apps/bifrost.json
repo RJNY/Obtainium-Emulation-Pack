@@ -4,7 +4,7 @@
   "author": "Pollux-MoonBench",
   "name": "Bifrost",
   "additionalSettings": {
-    "about": "System-level performance tweaks for Android handhelds"
+    "about": "LED controller for the AYN Thor"
   },
   "categories": [
     "Utilities"

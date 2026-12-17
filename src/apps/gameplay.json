@@ -5,7 +5,7 @@
   "name": "Gameplay",
   "additionalSettings": {
     "apkFilterRegEx": "Gameplay-modern-release\\.apk$",
-    "about": "GameNative fork for Windows and itch.io games with a dual-screen companion on Android handhelds"
+    "about": "Windows game launcher with dual-screen support"
   },
   "categories": [
     "PC Emulation"

@@ -5,7 +5,7 @@
   "name": "Starboard",
   "additionalSettings": {
     "apkFilterRegEx": "\\.apk$",
-    "about": "PortMaster game runner for Android"
+    "about": "PortMaster game runner"
   },
   "categories": [
     "PC Emulation"

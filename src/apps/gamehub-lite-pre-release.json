@@ -10,7 +10,7 @@
     "matchGroupToUse": "$1",
     "versionDetection": false,
     "appName": "GameHub Lite (pre-release)",
-    "about": "Windows game launcher for Android (pre-release builds)"
+    "about": "Windows game launcher (pre-release builds)"
   },
   "categories": [
     "PC Emulation"

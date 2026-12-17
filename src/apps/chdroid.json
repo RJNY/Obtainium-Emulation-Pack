@@ -5,7 +5,7 @@
   "name": "CHDroid",
   "additionalSettings": {
     "appName": "CHDroid",
-    "about": "CHD file converter for Android"
+    "about": "CHD file converter"
   },
   "categories": [
     "Utilities"

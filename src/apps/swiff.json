@@ -5,7 +5,7 @@
   "name": "Swiff",
   "additionalSettings": {
     "verifyLatestTag": true,
-    "about": "Flash game player for Android"
+    "about": "Flash game player"
   },
   "categories": [
     "Emulator"
