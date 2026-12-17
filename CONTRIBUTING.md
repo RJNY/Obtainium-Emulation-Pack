@@ -15,7 +15,7 @@ cd Obtainium-Emulation-Pack
 
 just add-app                    # interactive CLI to add a new app
 just test --verbose --apks      # verify configs resolve to real APKs (with full details)
-just build                      # validate, normalize, and generate the README preview and release JSON
+just build                      # unit tests, validate, normalize, and generate the README preview and release JSON
 ```
 
 ## Project Structure
@@ -40,6 +40,7 @@ scripts/
   normalize-json.py              # Order keys, drop default fields, name files after their apps
   process-test-results.py        # Processes scheduled test results, manages GitHub issues
   release.py                     # Automated release workflow (tag, push, gh release)
+tests/                           # Offline unit tests (stdlib unittest): `just unit`
 pages/
   header.md                      # README header/intro
   faq.md                         # FAQ section
@@ -135,7 +136,7 @@ Add a `meta` object to customize how the app appears:
 ```bash
 just test AppName --verbose --apks  # verify your app config resolves to a real APK
 just validate                       # check for structural errors
-just build                          # validate, normalize, and generate the README preview and release JSON
+just build                          # unit tests, validate, normalize, and generate the README preview and release JSON
 ```
 
 ### User-Agent policy
@@ -151,11 +152,12 @@ If a site genuinely requires something different, set `requestHeader` on that on
 Pull requests and pushes to `main` are checked by GitHub Actions (`ci.yml`, single job):
 
 1. **Generated-file guard** (PRs only) - fails if the PR edits `README.md` or `pages/table.md`
-2. **Validate** - structural checks, regex syntax, source types
-3. **Test** - verifies all app configs resolve to real APKs
-4. **Generate** - normalizes, generates the README preview, builds the release JSON
-5. **Upload release JSON** - attaches `obtainium-emulation-pack-latest.json` to the workflow run as an artifact (kept 7 days), so reviewers can import a PR's pack without building it
-6. **Normalize check** - fails if any file in `src/apps/` is not normalized or not named after its app
+2. **Unit tests** - offline tests for the scripts in `tests/`
+3. **Validate** - structural checks, regex syntax, source types
+4. **Test** - verifies all app configs resolve to real APKs
+5. **Generate** - normalizes, generates the README preview, builds the release JSON
+6. **Upload release JSON** - attaches `obtainium-emulation-pack-latest.json` to the workflow run as an artifact (kept 7 days), so reviewers can import a PR's pack without building it
+7. **Normalize check** - fails if any file in `src/apps/` is not normalized or not named after its app
 
 All steps must pass before merging.
 
@@ -203,11 +205,12 @@ Run `just` to see all available commands. Recipes with `*args` accept `-h` for h
 | `just test`                   | Live-test all app configs resolve to downloadable APKs      |
 | `just test AppName`           | Live-test a single app by name (partial match)              |
 | `just test --verbose --apks`   | Live-test all apps with full APK URL details                |
+| `just unit`                   | Run the offline unit tests for the scripts (`tests/`)       |
 | `just test-cron`              | Dry-run the scheduled test workflow (no issues created)     |
 | `just generate`               | Generate all output files (README preview, release JSON)    |
 | `just generate readme`        | Preview the README in `out/README.md`                       |
 | `just generate json`          | Generate the release JSON only                              |
-| `just build`                  | Validate, normalize, preview README, build release JSON     |
+| `just build`                  | Unit tests, validate, normalize, preview README, build JSON |
 | `just release`                | Tag, push, and create a GitHub release                      |
 
 ## Meta Field Reference

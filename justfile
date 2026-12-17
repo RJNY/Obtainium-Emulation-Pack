@@ -17,7 +17,7 @@ package-id *args:
 
 # Validate, normalize, and generate all output files
 [group('Release')]
-build: validate normalize generate
+build: unit validate normalize generate
 
 # Tag, push, and create a GitHub release
 [group('Release')]
@@ -33,6 +33,11 @@ validate:
 [group('Formatting')]
 normalize:
     @python scripts/normalize-json.py
+
+# Run the offline unit tests for the scripts
+[group('Formatting')]
+unit:
+    @python -m unittest discover -s tests -t .
 
 # Live-test app configs
 [group('Release')]

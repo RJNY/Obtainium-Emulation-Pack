@@ -42,6 +42,9 @@ jobs:
             exit 1
           fi
 
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+
       - name: Validate
         run: python scripts/validate-json.py
 
