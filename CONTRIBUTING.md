@@ -182,7 +182,7 @@ If your branch is older than this change, merging `main` gives you a one-time mo
 
 ### Scheduled tests
 
-A separate workflow (`scheduled-test.yml`) runs daily at ~6 AM Central. It live-tests every app config and automatically creates GitHub issues for any failures. When a previously failing app starts passing again, the issue is auto-closed. You can dry-run this locally with `just test-cron`.
+A separate workflow (`scheduled-test.yml`) runs daily at ~6 AM Central. It live-tests every app config and automatically creates GitHub issues for any failures. When a previously failing app starts passing again, the issue is auto-closed. It also opens a `[Repo Status]` issue when an app's repo has moved or been archived, which closes once the warning clears. Close one as **not planned** to keep the app as it is and stop it from reopening. You can dry-run this locally with `just test-cron`.
 
 ## Pre-Commit Checklist
 

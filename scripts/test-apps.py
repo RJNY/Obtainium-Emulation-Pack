@@ -263,6 +263,7 @@ class TestResult:
         self.preferred_apk_index = 0
         self.error: str | None = None
         self.warnings: list[str] = []
+        self.repo_warnings: list[str] = []
         self.duration_ms = 0
 
     def to_dict(self) -> dict[str, Any]:
@@ -278,6 +279,7 @@ class TestResult:
             "preferred_apk_index": self.preferred_apk_index,
             "error": self.error,
             "warnings": self.warnings,
+            "repo_warnings": self.repo_warnings,
             "duration_ms": self.duration_ms,
         }
 
@@ -357,14 +359,15 @@ def _repo_status_warnings(repo_info: dict[str, Any], owner: str, repo: str) -> l
     return warnings
 
 
-def _fetch_repo_warnings(
-    api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
-) -> list[str]:
+def _check_repo_status(
+    result: "TestResult", api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
+) -> None:
     try:
         repo_info = fetch_json(api_url, headers=headers, allow_insecure=insecure).json()
     except Exception as e:
-        return [f"Could not check repo status: {e}"]
-    return _repo_status_warnings(repo_info, owner, repo)
+        result.warnings.append(f"Could not check repo status: {e}")
+        return
+    result.repo_warnings.extend(_repo_status_warnings(repo_info, owner, repo))
 
 
 def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
@@ -393,7 +396,7 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         result.warnings.append(f"GitHub API rate limit low: {remaining} remaining")
 
     repo_api_url = f"https://api.github.com/repos/{owner}/{repo}"
-    result.warnings.extend(_fetch_repo_warnings(repo_api_url, owner, repo, github_headers(), insecure))
+    _check_repo_status(result, repo_api_url, owner, repo, github_headers(), insecure)
 
     if not releases:
         result.error = "No releases found"
@@ -448,7 +451,7 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         return result
 
     repo_api_url = f"https://{host}/api/v1/repos/{owner}/{repo}"
-    result.warnings.extend(_fetch_repo_warnings(repo_api_url, owner, repo, None, insecure))
+    _check_repo_status(result, repo_api_url, owner, repo, None, insecure)
 
     if not releases:
         result.error = "No releases found"
@@ -640,7 +643,7 @@ def print_result(
 
     if result.error:
         print(f"         Error: {result.error}")
-    for warning in result.warnings:
+    for warning in result.warnings + result.repo_warnings:
         print(f"         \033[33mWarn\033[0m: {warning}")
     if show_apks and result.apk_urls:
         filenames = [_filename_from_url(u) for u in result.apk_urls]
@@ -774,7 +777,7 @@ def main() -> int:
     wall_ms = int((time.monotonic() - wall_start) * 1000)
     passed = sum(1 for r in results if r.passed)
     failed = sum(1 for r in results if not r.passed)
-    warned = sum(1 for r in results if r.warnings)
+    warned = sum(1 for r in results if r.warnings or r.repo_warnings)
     sum_time = sum(r.duration_ms for r in results)
 
     if json_output:
