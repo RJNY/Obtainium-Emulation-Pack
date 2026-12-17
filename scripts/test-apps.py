@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import cmp_to_key
 from html.parser import HTMLParser
 from typing import Any
+from urllib.error import URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
@@ -23,6 +24,8 @@ from help_formatter import StyledHelpFormatter
 from utils import detect_source_from_url, get_additional_settings, hydrate_settings, load_dotenv
 
 REQUEST_TIMEOUT = 30
+TIMEOUT_RETRIES = 1
+TIMEOUT_RETRY_DELAY_SECONDS = 2
 MAX_RELEASES_TO_CHECK = 100
 APK_EXTENSIONS = (".apk", ".xapk")
 MAX_DISPLAYED_APK_URLS = 3
@@ -45,6 +48,36 @@ def _make_request(
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
 
+    return _read_with_timeout_retry(req, timeout, ctx)
+
+
+def _is_timeout(error: OSError) -> bool:
+    if isinstance(error, TimeoutError):
+        return True
+    return isinstance(error, URLError) and isinstance(error.reason, TimeoutError)
+
+
+def _read_with_timeout_retry(
+    req: Request,
+    timeout: int,
+    ctx: ssl.SSLContext,
+) -> tuple[str, dict[str, str], str]:
+    """Retry only timeouts: some hosts (e.g. purei.org) stall intermittently, other errors are real."""
+    for _ in range(TIMEOUT_RETRIES):
+        try:
+            return _read_response(req, timeout, ctx)
+        except OSError as error:
+            if not _is_timeout(error):
+                raise
+            time.sleep(TIMEOUT_RETRY_DELAY_SECONDS)
+    return _read_response(req, timeout, ctx)
+
+
+def _read_response(
+    req: Request,
+    timeout: int,
+    ctx: ssl.SSLContext,
+) -> tuple[str, dict[str, str], str]:
     resp = urlopen(req, timeout=timeout, context=ctx)
     body = resp.read().decode("utf-8", errors="replace")
     resp_headers = {k.lower(): v for k, v in resp.headers.items()}
