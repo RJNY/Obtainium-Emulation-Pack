@@ -8,7 +8,7 @@ from pathlib import Path
 
 from constants import CATEGORIES
 from package_id import format_detection_message, resolve_package_id
-from utils import app_sort_key, detect_source_from_url, load_dotenv
+from utils import app_sort_key, detect_source_from_url, load_dotenv, strip_app_field_defaults
 
 
 def extract_github_info(url: str) -> tuple[str, str] | None:
@@ -125,7 +125,7 @@ def generate_app_entry(
     if app_name_override:
         settings["appName"] = app_name_override
 
-    app = {
+    app = strip_app_field_defaults({
         "id": app_id,
         "url": url,
         "author": author,
@@ -135,7 +135,7 @@ def generate_app_entry(
         "categories": categories,
         "allowIdChange": allow_id_change,
         "overrideSource": source,
-    }
+    })
 
     meta = {}
     if readme_only:

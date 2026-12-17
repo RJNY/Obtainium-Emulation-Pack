@@ -90,7 +90,6 @@ Open `src/applications.json` and add your app to the `apps` array:
   "url": "https://github.com/example/emulator",
   "author": "example",
   "name": "Example Emulator",
-  "preferredApkIndex": 0,
   "additionalSettings": {
     "apkFilterRegEx": "arm64",
     "about": "Example emulator description"
@@ -101,6 +100,8 @@ Open `src/applications.json` and add your app to the `apps` array:
 ```
 
 > **Note:** `additionalSettings` is a **sparse JSON object** - only include values that differ from the defaults. The full settings are hydrated automatically at export time. See `scripts/constants.py` for the schema and default values.
+>
+> The same goes for `preferredApkIndex` (default `0`) and `allowIdChange` (default `false`): leave them out unless you need a different value. `just build` removes them if they match the default.
 
 #### Step 3: Add meta fields (optional)
 
@@ -112,7 +113,6 @@ Add a `meta` object to customize how the app appears:
   "url": "https://github.com/example/emulator",
   "author": "example",
   "name": "Example Emulator",
-  "preferredApkIndex": 0,
   "additionalSettings": {
     "apkFilterRegEx": "arm64",
     "about": "Example emulator description"

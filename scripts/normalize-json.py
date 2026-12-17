@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sort by category and name, order keys and backfill defaults in applications.json."""
+"""Sort by category and name, order keys and drop default-valued top-level fields in applications.json."""
 
 import json
 import sys
@@ -7,24 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from constants import SETTINGS_SCHEMA, SRC_FILE
-from utils import app_sort_key
-
-KEY_ORDER = [
-    "id",
-    "url",
-    "author",
-    "name",
-    "preferredApkIndex",
-    "additionalSettings",
-    "categories",
-    "allowIdChange",
-    "overrideSource",
-    "meta",
-]
-
-DEFAULTS: dict[str, object] = {
-    "allowIdChange": False,
-}
+from utils import app_sort_key, order_app_keys, strip_app_field_defaults
 
 _SETTINGS_KEY_ORDER = list(SETTINGS_SCHEMA.keys())
 
@@ -41,15 +24,13 @@ def _order_dict(d: dict[str, Any], key_order: list[str]) -> dict[str, Any]:
 
 
 def normalize_app(app: dict) -> dict:
-    for key, default in DEFAULTS.items():
-        if key not in app:
-            app[key] = default
+    app = strip_app_field_defaults(app)
 
     settings = app.get("additionalSettings")
     if isinstance(settings, dict):
         app["additionalSettings"] = _order_dict(settings, _SETTINGS_KEY_ORDER)
 
-    return _order_dict(app, KEY_ORDER)
+    return order_app_keys(app)
 
 
 def normalize(input_path: str) -> int:
