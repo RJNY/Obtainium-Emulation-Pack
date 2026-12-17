@@ -245,7 +245,7 @@ Apps are organized into categories that appear as sections in the README table:
 | `Track Only`   | Version tracking without APK downloads (drivers, meta-packages)  |
 | `Utilities`    | Helper apps (Syncthing, OdinTools, LED controllers, etc.)        |
 
-An app can belong to multiple categories.
+An app can belong to multiple categories. Validation rejects any other category name. To add a category, add it to `CATEGORIES` in `scripts/constants.py` and give it a color in the `categories` entry of `src/settings.json`, since Obtainium groups the pack by category.
 
 ## Choosing Where an App Ships
 

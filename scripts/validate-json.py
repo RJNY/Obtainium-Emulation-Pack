@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 from constants import (
     APP_KEY_ORDER,
     BROWSER_USER_AGENT_MARKERS,
+    CATEGORIES,
     COMMON_SETTINGS_KEYS,
     DEPRECATED_SETTINGS_KEYS,
     REGEX_SETTINGS_KEYS,
@@ -18,7 +19,7 @@ from constants import (
     USER_AGENT,
     VALID_SOURCES,
 )
-from pack import PackError, app_path, app_slug, load_app_files
+from pack import PackError, app_path, app_slug, load_app_files, load_pack_settings
 from utils import detect_source_from_url, effective_source, get_additional_settings, should_include_app
 
 REQUIRED_FIELDS = {"id", "url", "author", "name"}
@@ -204,9 +205,24 @@ def _validate_meta(app: dict, app_name: str) -> list[str]:
 
 def _validate_categories(app: dict, app_name: str) -> list[str]:
     categories = app.get("categories")
-    if categories is not None and not isinstance(categories, list):
-        return [f"{app_name}: 'categories' should be a list"]
-    return []
+    if not isinstance(categories, list) or not categories:
+        return [f"{app_name}: 'categories' must be a non-empty list"]
+    return [
+        f"{app_name}: unknown category {category!r} (valid: {', '.join(CATEGORIES)})"
+        for category in categories
+        if category not in CATEGORIES
+    ]
+
+
+def check_category_colors(settings: dict[str, Any]) -> list[str]:
+    """Obtainium creates a category it has no color for, so settings.json must cover exactly CATEGORIES."""
+    try:
+        colors = json.loads(settings.get("categories", "{}"))
+    except (json.JSONDecodeError, TypeError) as e:
+        return [f"settings.json: 'categories' is not a JSON object string: {e}"]
+    errors = [f"settings.json: no color for category {name!r}" for name in CATEGORIES if name not in colors]
+    errors += [f"settings.json: color for unknown category {name!r}" for name in colors if name not in CATEGORIES]
+    return errors
 
 
 def _validate_additional_settings(
@@ -348,6 +364,7 @@ def validate_json() -> int:
 
     try:
         app_files = load_app_files()
+        settings = load_pack_settings()
     except PackError as e:
         _print_errors([str(e)])
         return 1
@@ -361,6 +378,7 @@ def validate_json() -> int:
         all_warnings.extend(warnings)
 
     all_errors.extend(check_file_names(app_files))
+    all_errors.extend(check_category_colors(settings))
     all_errors.extend(check_duplicate_ids(apps))
 
     if all_warnings:
