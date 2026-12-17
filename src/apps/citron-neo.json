@@ -1,0 +1,18 @@
+{
+  "id": "org.citron.citron_emu",
+  "url": "https://git.mythrax-rs.org/Citron-NEO/emulator",
+  "author": "Citron-NEO",
+  "name": "Citron Neo",
+  "additionalSettings": {
+    "apkFilterRegEx": "app-mainline-release\\.apk$|android\\.apk$",
+    "appName": "Citron Neo",
+    "about": "Nintendo Switch emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "Codeberg",
+  "meta": {
+    "nameOverride": "Citron Neo"
+  }
+}

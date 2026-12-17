@@ -1,0 +1,13 @@
+{
+  "id": "fyi.slot.konkr",
+  "url": "https://github.com/Baggio94/slot-for-android",
+  "author": "Baggio94",
+  "name": "SLOT.",
+  "additionalSettings": {
+    "about": "Handheld game launcher"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}

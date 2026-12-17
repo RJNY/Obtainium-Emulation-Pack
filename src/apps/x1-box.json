@@ -1,0 +1,17 @@
+{
+  "id": "com.izzy2lost.x1box",
+  "url": "https://github.com/izzy2lost/xemu",
+  "author": "izzy2lost",
+  "name": "Xemu Android",
+  "additionalSettings": {
+    "appName": "X1 BOX",
+    "about": "Original Xbox emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "X1 BOX"
+  }
+}

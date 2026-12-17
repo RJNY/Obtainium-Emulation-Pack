@@ -1,0 +1,21 @@
+{
+  "id": "xyz.aethersx2.android",
+  "url": "https://github.com/Trixarian/NetherSX2-classic",
+  "author": "Trixarian",
+  "name": "NetherSX2 Classic",
+  "additionalSettings": {
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "NetherSX2-Classic",
+    "about": "PlayStation 2 emulator (AetherSX2 classic patch)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "NetherSX2-Classic",
+    "excludeFromExport": true
+  }
+}

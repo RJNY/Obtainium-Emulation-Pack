@@ -1,0 +1,14 @@
+{
+  "id": "info.cemu.cemu",
+  "url": "https://github.com/sapphirerhodonite/cemu",
+  "author": "SapphireRhodonite",
+  "name": "Cemu (DS)",
+  "additionalSettings": {
+    "releaseTitleAsVersion": true,
+    "about": "Wii U emulator (dual-screen fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

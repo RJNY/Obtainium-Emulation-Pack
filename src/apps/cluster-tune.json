@@ -1,0 +1,13 @@
+{
+  "id": "com.aure.clustertune",
+  "url": "https://github.com/AurelioB/ClusterTune",
+  "author": "AurelioB",
+  "name": "Cluster Tune",
+  "additionalSettings": {
+    "about": "CPU and GPU frequency tuner for handhelds"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Interactive CLI to quickly add new apps to applications.json."""
+"""Interactive CLI to add a new app file to src/apps/."""
 
 import json
-import re
 import sys
-from pathlib import Path
 
 from constants import CATEGORIES
+from pack import PackError, app_path, load_apps, normalize_app, repo_relative, write_app
 from package_id import format_detection_message, resolve_package_id
-from utils import app_sort_key, detect_source_from_url, load_dotenv, strip_app_field_defaults
+from utils import detect_source_from_url, get_display_name, load_dotenv, parse_owner_repo
+
+REPO_SOURCES = {"GitHub", "GitLab", "Codeberg"}
 
 
-def extract_github_info(url: str) -> tuple[str, str] | None:
-    match = re.match(r"https?://github\.com/([^/]+)/([^/]+)", url)
-    if match:
-        return match.group(1), match.group(2)
-    return None
+def _guess_author_and_name(url: str, source: str) -> tuple[str, str]:
+    if source not in REPO_SOURCES:
+        return "", ""
+    try:
+        owner, repo, _ = parse_owner_repo(url)
+    except ValueError:
+        return "", ""
+    return owner, repo.replace("-", " ").replace("_", " ").title().strip()
 
 
 def prompt(message: str, default: str = "") -> str:
@@ -38,16 +42,15 @@ def select_menu(title: str, choices: list[str], default: int = 0) -> str:
         return _select_menu_fallback(title, choices, default)
 
     try:
-        import curses
-
         return _select_menu_curses(title, choices, default)
     except Exception:
         return _select_menu_fallback(title, choices, default)
 
 
 def _select_menu_curses(title: str, choices: list[str], default: int = 0) -> str:
+    import curses
 
-    def menu(stdscr):
+    def menu(stdscr: "curses.window") -> str:
         curses.curs_set(0)
         current = default
 
@@ -77,8 +80,6 @@ def _select_menu_curses(title: str, choices: list[str], default: int = 0) -> str
             elif key == 27:
                 return choices[default]
 
-    import curses
-
     return curses.wrapper(menu)
 
 
@@ -99,6 +100,63 @@ def _select_menu_fallback(title: str, choices: list[str], default: int = 0) -> s
         except ValueError:
             pass
         print("Invalid choice, try again.")
+
+
+def _prompt_name_override(name: str) -> str | None:
+    """Ask until the display name maps to a free file name in src/apps/."""
+    print("")
+    override = input("App name override - leave blank to skip (sets display name in both Obtainium & README): ").strip()
+    while True:
+        app_file = app_path({"name": name, "meta": {"nameOverride": override}})
+        if app_file.stem and not app_file.exists():
+            if override:
+                print("  Will set additionalSettings.appName and meta.nameOverride")
+            print(f"  File: {repo_relative(app_file)}")
+            return override or None
+        problem = (
+            f"{app_file.name} is taken by another app"
+            if app_file.stem
+            else "The name has no letters or digits for a file name"
+        )
+        print(f"  {problem}. Pick a distinct name override.")
+        override = input("App name override: ").strip()
+
+
+def _names_using_id(apps: list[dict], app_id: str) -> list[str]:
+    return [get_display_name(app) for app in apps if app.get("id") == app_id]
+
+
+def _prompt_package_id(url: str, source: str, existing_apps: list[dict]) -> str | None:
+    print("\nLooking up Android package ID...")
+    detection = resolve_package_id(url, source)
+    print(f"  {format_detection_message(detection)}")
+    if detection.package_id is None and detection.errors:
+        for err in detection.errors[1:3]:
+            print(f"  note: {err}")
+
+    app_id = prompt("Android package ID (e.g., com.example.app)", detection.package_id or "")
+    if not app_id:
+        print("Package ID is required.")
+        return None
+
+    same_id = _names_using_id(existing_apps, app_id)
+    if same_id:
+        print(f"  Warning: '{app_id}' is already used by {', '.join(same_id)}.")
+        print("  Obtainium can't import two apps with one ID, so only one of them may be in the pack.")
+        print("  'Include in the pack?' will default to No.")
+        if not prompt_yes_no("  Continue anyway?", False):
+            return None
+    return app_id
+
+
+def _prompt_categories() -> list[str]:
+    categories = [select_menu("Select category:", CATEGORIES)]
+    print(f"  Selected: {categories[0]}")
+    while len(categories) < len(CATEGORIES) and prompt_yes_no("Add another category?", False):
+        remaining = [category for category in CATEGORIES if category not in categories]
+        categories.append(select_menu("Select another category:", remaining))
+        print(f"  Selected: {', '.join(categories)}")
+    return categories
 
 
 def generate_app_entry(
@@ -125,7 +183,7 @@ def generate_app_entry(
     if app_name_override:
         settings["appName"] = app_name_override
 
-    app = strip_app_field_defaults({
+    app = {
         "id": app_id,
         "url": url,
         "author": author,
@@ -135,7 +193,7 @@ def generate_app_entry(
         "categories": categories,
         "allowIdChange": allow_id_change,
         "overrideSource": source,
-    })
+    }
 
     meta = {}
     if readme_only:
@@ -149,10 +207,16 @@ def generate_app_entry(
     if meta:
         app["meta"] = meta
 
-    return app
+    return normalize_app(app)
 
 
 def main() -> int:
+    try:
+        existing_apps = load_apps()
+    except PackError as e:
+        print(f"Error: {e}")
+        return 1
+
     print("=" * 50)
     print("  Add New App to Obtainium Emulation Pack")
     print("=" * 50)
@@ -168,35 +232,24 @@ def main() -> int:
     else:
         source = prompt("Source type", "GitHub")
 
-    author = ""
-    name = ""
-    github_info = extract_github_info(url)
-    if github_info:
-        author, repo_name = github_info
-        name = repo_name.replace("-", " ").replace("_", " ").title()
+    author, name = _guess_author_and_name(url, source)
+    if author:
         print(f"  Detected author: {author}")
         print(f"  Detected name: {name}")
 
     author = prompt("Author", author)
     name = prompt("App name", name)
+    app_name_override = _prompt_name_override(name)
 
     load_dotenv()
-    print("\nLooking up Android package ID...")
-    detection = resolve_package_id(url, source)
-    print(f"  {format_detection_message(detection)}")
-    if detection.package_id is None and detection.errors:
-        for err in detection.errors[1:3]:
-            print(f"  note: {err}")
-
-    app_id = prompt("Android package ID (e.g., com.example.app)", detection.package_id or "")
+    app_id = _prompt_package_id(url, source, existing_apps)
     if not app_id:
-        print("Package ID is required.")
+        print("Cancelled.")
         return 1
 
-    category = select_menu("Select category:", CATEGORIES)
-    print(f"  Selected: {category}")
+    categories = _prompt_categories()
 
-    readme_only = not prompt_yes_no("Include in the pack?", True)
+    readme_only = not prompt_yes_no("Include in the pack?", not _names_using_id(existing_apps, app_id))
     print(f"  Include in the pack: {'No' if readme_only else 'Yes'}")
 
     include_prereleases = prompt_yes_no("Include pre-releases?", False)
@@ -208,13 +261,6 @@ def main() -> int:
     allow_id_change = prompt_yes_no("Allow ID change?", False)
     print(f"  Allow ID change: {'Yes' if allow_id_change else 'No'}")
 
-    print("")
-    app_name_override = input(
-        "App name override - leave blank to skip (sets display name in both Obtainium & README): "
-    ).strip()
-    if app_name_override:
-        print(f"  Will set additionalSettings.appName and meta.nameOverride")
-
     url_override = input("Homepage URL override - leave blank to skip: ").strip()
 
     app_entry = generate_app_entry(
@@ -222,13 +268,13 @@ def main() -> int:
         url=url,
         author=author,
         name=name,
-        categories=[category],
+        categories=categories,
         source=source,
         readme_only=readme_only,
         include_prereleases=include_prereleases,
         verify_latest_tag=verify_latest_tag,
         allow_id_change=allow_id_change,
-        app_name_override=app_name_override or None,
+        app_name_override=app_name_override,
         url_override=url_override or None,
     )
 
@@ -237,36 +283,15 @@ def main() -> int:
     print("=" * 50)
     print(json.dumps(app_entry, indent=2))
 
-    if not prompt_yes_no("\nAdd this app to applications.json?", True):
+    app_file = app_path(app_entry)
+    if not prompt_yes_no(f"\nSave this app as {repo_relative(app_file)}?", True):
         print("Cancelled.")
         return 0
 
-    apps_file = Path("src/applications.json")
-    if not apps_file.exists():
-        print(f"Error: {apps_file} not found. Run from repo root.")
-        return 1
-
-    with open(apps_file, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    existing_ids = {app["id"] for app in data.get("apps", [])}
-    if app_id in existing_ids:
-        print(f"\nWarning: App with ID '{app_id}' already exists!")
-        if not prompt_yes_no("Add anyway?", False):
-            print("Cancelled.")
-            return 0
-
-    data["apps"].append(app_entry)
-    data["apps"].sort(key=app_sort_key)
-
-    with open(apps_file, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-    print(f"\nApp added to {apps_file}")
+    write_app(app_entry, app_file)
+    print(f"\nApp saved to {repo_relative(app_file)}")
 
     if prompt_yes_no("\nRun live test on this app?", True):
-        load_dotenv()
         from importlib import import_module
 
         test_mod = import_module("test-apps")
@@ -279,8 +304,9 @@ def main() -> int:
         print()
 
     print("Next steps:")
-    print("  1. Run 'just build' to regenerate all files")
-    print("  2. Review the diff before committing")
+    print("  1. Run 'just validate' to catch duplicate IDs and config errors")
+    print("  2. Optional: run 'just generate readme' and check the app's row in out/README.md")
+    print(f"  3. Commit {repo_relative(app_file)}")
 
     return 0
 

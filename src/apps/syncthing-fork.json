@@ -1,0 +1,16 @@
+{
+  "id": "com.github.catfriend1.syncthingfork",
+  "url": "https://github.com/researchxxl/syncthing-android",
+  "author": "researchxxl",
+  "name": "Syncthing-Fork",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "apkFilterRegEx": "syncthingfork_release.*\\.apk$",
+    "about": "Continuous file synchronization"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub"
+}

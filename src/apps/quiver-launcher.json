@@ -1,0 +1,13 @@
+{
+  "id": "com.quiverlauncher.app",
+  "url": "https://github.com/QuiverLauncher/quiver-launcher",
+  "author": "QuiverLauncher",
+  "name": "Quiver Launcher",
+  "additionalSettings": {
+    "about": "Android Recomp/Decomp collection"
+  },
+  "categories": [
+    "Launchers"
+  ],
+  "overrideSource": "GitHub"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "dev.eden.eden_emulator",
+  "url": "https://stable.eden-emu.dev/latest/release.json",
+  "author": "eden-emu",
+  "name": "Eden",
+  "additionalSettings": {
+    "customLinkFilterRegex": "Eden-Android-.*-standard\\.apk$",
+    "matchLinksOutsideATags": true,
+    "versionExtractWholePage": true,
+    "versionExtractionRegEx": "\"tag_name\"\\s*:\\s*\"(?:v)?([^\"]+)\"",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "Eden",
+    "about": "Nintendo Switch emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "HTML",
+  "meta": {
+    "nameOverride": "Eden",
+    "urlOverride": "https://eden-emu.dev"
+  }
+}

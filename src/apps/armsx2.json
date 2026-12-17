@@ -1,0 +1,14 @@
+{
+  "id": "com.armsx2",
+  "url": "https://github.com/ARMSX2/ARMSX2",
+  "author": "ARMSX2",
+  "name": "ARMSX2",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "about": "PlayStation 2 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

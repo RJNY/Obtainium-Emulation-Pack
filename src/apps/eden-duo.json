@@ -1,0 +1,13 @@
+{
+  "id": "dev.igawa6.edenduo",
+  "url": "https://github.com/igawa6/eden-duo",
+  "author": "igawa6",
+  "name": "Eden Duo",
+  "additionalSettings": {
+    "about": "Nintendo Switch emulator (dual-screen fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

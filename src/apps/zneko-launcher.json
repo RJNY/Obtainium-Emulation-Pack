@@ -1,0 +1,13 @@
+{
+  "id": "com.zneko.launcher",
+  "url": "https://github.com/zneko-org/zneko-launcher",
+  "author": "zneko-org",
+  "name": "ZNeko Launcher",
+  "additionalSettings": {
+    "about": "Game launcher frontend"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}

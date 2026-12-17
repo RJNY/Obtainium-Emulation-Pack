@@ -1,0 +1,26 @@
+{
+  "id": "dev.eden.eden_nightly",
+  "url": "https://nightly.eden-emu.dev/latest/release.json",
+  "author": "eden-emu",
+  "name": "Eden (Nightly)",
+  "additionalSettings": {
+    "customLinkFilterRegex": "Eden-Android-.*-standard\\.apk$",
+    "matchLinksOutsideATags": true,
+    "versionExtractWholePage": true,
+    "versionExtractionRegEx": "\"tag_name\"\\s*:\\s*\"(?:v)?([^\"]+)\"",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "Eden (Nightly)",
+    "about": "Nintendo Switch emulator (nightly builds)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "HTML",
+  "meta": {
+    "nameOverride": "Eden (Nightly)",
+    "urlOverride": "https://eden-emu.dev",
+    "excludeFromExport": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "it.ottaviomiele.chd",
+  "url": "https://github.com/Ottavio97/CHDroid",
+  "author": "Ottavio97",
+  "name": "CHDroid",
+  "additionalSettings": {
+    "appName": "CHDroid",
+    "about": "CHD file converter"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "CHDroid"
+  }
+}

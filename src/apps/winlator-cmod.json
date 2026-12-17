@@ -1,0 +1,18 @@
+{
+  "id": "com.winlator.cmod",
+  "url": "https://github.com/coffincolors/winlator",
+  "author": "coffincolors",
+  "name": "winlator",
+  "additionalSettings": {
+    "appName": "Winlator Cmod",
+    "about": "Winlator community mod"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "Winlator CMod"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "com.esde.companion",
+  "url": "https://github.com/RobZombie9043/es-de-companion",
+  "author": "RobZombie9043",
+  "name": "ES-DE Companion",
+  "additionalSettings": {
+    "apkFilterRegEx": "ES-DE-Companion-v[\\d.]+\\.apk$",
+    "about": "ES-DE dual-screen companion"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

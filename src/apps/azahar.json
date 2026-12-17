@@ -1,0 +1,18 @@
+{
+  "id": "org.azahar_emu.azahar",
+  "url": "https://github.com/azahar-emu/azahar",
+  "author": "azahar-emu",
+  "name": "Azahar",
+  "additionalSettings": {
+    "versionExtractionRegEx": "(.+)",
+    "matchGroupToUse": "$1-vanilla",
+    "versionDetection": false,
+    "apkFilterRegEx": "vanilla",
+    "about": "Nintendo 3DS emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub"
+}

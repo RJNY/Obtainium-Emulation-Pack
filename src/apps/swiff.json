@@ -1,0 +1,14 @@
+{
+  "id": "io.navivani.swiff",
+  "url": "https://github.com/NaviVani-dev/Swiff",
+  "author": "NaviVani",
+  "name": "Swiff",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "about": "Flash game player"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

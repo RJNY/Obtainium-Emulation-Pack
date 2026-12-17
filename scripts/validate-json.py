@@ -1,13 +1,16 @@
-"""Validate applications.json against schema and check for common issues."""
+"""Validate the app files in src/apps/ against the schema and check for common issues."""
 
 import json
 import re
 import sys
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 from constants import (
+    APP_KEY_ORDER,
     BROWSER_USER_AGENT_MARKERS,
+    CATEGORIES,
     COMMON_SETTINGS_KEYS,
     DEPRECATED_SETTINGS_KEYS,
     REGEX_SETTINGS_KEYS,
@@ -16,20 +19,19 @@ from constants import (
     USER_AGENT,
     VALID_SOURCES,
 )
-from utils import detect_source_from_url, get_additional_settings, should_include_app
+from pack import PackError, app_path, app_slug, load_app_files, load_pack_settings
+from utils import detect_source_from_url, effective_source, get_additional_settings, should_include_app
 
 REQUIRED_FIELDS = {"id", "url", "author", "name"}
 
 VALID_META_KEYS = {
     "excludeFromExport",
-    "excludeFromTable",
     "nameOverride",
     "urlOverride",
 }
 
 META_TYPO_MAP = {
     "exludeFromExport": "excludeFromExport",
-    "exludeFromTable": "excludeFromTable",
     "nameOveride": "nameOverride",
     "urlOveride": "urlOverride",
 }
@@ -51,18 +53,12 @@ def _check_request_header_shape(settings: dict[str, Any], app_name: str) -> list
 
     raw = settings["requestHeader"]
     if not isinstance(raw, list):
-        return [
-            f"{app_name}: 'requestHeader' must be a list of objects, "
-            f"got {type(raw).__name__}"
-        ]
+        return [f"{app_name}: 'requestHeader' must be a list of objects, got {type(raw).__name__}"]
 
     errors = []
     for i, entry in enumerate(raw):
         if not isinstance(entry, dict) or not isinstance(entry.get("requestHeader"), str):
-            errors.append(
-                f'{app_name}: requestHeader[{i}] must be an object like '
-                f'{{"requestHeader": "Key: Value"}}'
-            )
+            errors.append(f'{app_name}: requestHeader[{i}] must be an object like {{"requestHeader": "Key: Value"}}')
     return errors
 
 
@@ -93,10 +89,7 @@ def _check_browser_user_agent(settings: dict[str, Any], app_name: str) -> list[s
     marker = _find_spoofed_user_agent(settings)
     if not marker:
         return []
-    return [
-        f"{app_name}: requestHeader User-Agent spoofs a browser "
-        f"(contains {marker!r}); use {USER_AGENT!r} instead"
-    ]
+    return [f"{app_name}: requestHeader User-Agent spoofs a browser (contains {marker!r}); use {USER_AGENT!r} instead"]
 
 
 def _check_schema_default_user_agent() -> list[str]:
@@ -116,12 +109,17 @@ def _valid_keys_for_source(source: str | None) -> set[str]:
     return valid
 
 
-def _validate_required_fields(app: dict, app_name: str) -> list[str]:
+def _validate_known_fields(app: dict, app_name: str) -> list[str]:
     return [
-        f"{app_name}: missing required field '{f}'"
-        for f in REQUIRED_FIELDS
-        if f not in app
+        f"{app_name}: unknown field '{key}' (only {', '.join(APP_KEY_ORDER)} belong in an app file; "
+        "drop Obtainium export state such as installedVersion or apkUrls)"
+        for key in app
+        if key not in APP_KEY_ORDER
     ]
+
+
+def _validate_required_fields(app: dict, app_name: str) -> list[str]:
+    return [f"{app_name}: missing required field '{f}'" for f in REQUIRED_FIELDS if f not in app]
 
 
 def _validate_url(app: dict, app_name: str) -> list[str]:
@@ -142,28 +140,20 @@ def _validate_url(app: dict, app_name: str) -> list[str]:
     return errors
 
 
-def _validate_override_source(
-    app: dict, app_name: str
-) -> tuple[list[str], list[str]]:
+def _validate_override_source(app: dict, app_name: str) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
     source = app.get("overrideSource")
     url = app.get("url", "")
 
     if source is not None and source not in VALID_SOURCES:
-        errors.append(
-            f"{app_name}: unknown overrideSource '{source}' "
-            f"(valid: {', '.join(sorted(VALID_SOURCES))})"
-        )
+        errors.append(f"{app_name}: unknown overrideSource '{source}' (valid: {', '.join(sorted(VALID_SOURCES))})")
     elif source is None:
         warnings.append(f"{app_name}: missing overrideSource (auto-detection may be fragile)")
 
     if url and source:
         detected = detect_source_from_url(url)
         if detected and detected != source and source != "HTML" and detected != "HTML":
-            warnings.append(
-                f"{app_name}: URL host suggests '{detected}' but "
-                f"overrideSource is '{source}'"
-            )
+            warnings.append(f"{app_name}: URL host suggests '{detected}' but overrideSource is '{source}'")
 
     return errors, warnings
 
@@ -171,9 +161,7 @@ def _validate_override_source(
 def _validate_apk_index(app: dict, app_name: str) -> list[str]:
     index = app.get("preferredApkIndex")
     if index is not None and (not isinstance(index, int) or index < 0):
-        return [
-            f"{app_name}: preferredApkIndex must be a non-negative integer, got {index!r}"
-        ]
+        return [f"{app_name}: preferredApkIndex must be a non-negative integer, got {index!r}"]
     return []
 
 
@@ -194,14 +182,27 @@ def _validate_meta(app: dict, app_name: str) -> list[str]:
 
 def _validate_categories(app: dict, app_name: str) -> list[str]:
     categories = app.get("categories")
-    if categories is not None and not isinstance(categories, list):
-        return [f"{app_name}: 'categories' should be a list"]
-    return []
+    if not isinstance(categories, list) or not categories:
+        return [f"{app_name}: 'categories' must be a non-empty list"]
+    return [
+        f"{app_name}: unknown category {category!r} (valid: {', '.join(CATEGORIES)})"
+        for category in categories
+        if category not in CATEGORIES
+    ]
 
 
-def _validate_additional_settings(
-    app: dict, app_name: str
-) -> tuple[list[str], list[str]]:
+def check_category_colors(settings: dict[str, Any]) -> list[str]:
+    """Obtainium creates a category it has no color for, so settings.json must cover exactly CATEGORIES."""
+    try:
+        colors = json.loads(settings.get("categories", "{}"))
+    except (json.JSONDecodeError, TypeError) as e:
+        return [f"settings.json: 'categories' is not a JSON object string: {e}"]
+    errors = [f"settings.json: no color for category {name!r}" for name in CATEGORIES if name not in colors]
+    errors += [f"settings.json: color for unknown category {name!r}" for name in colors if name not in CATEGORIES]
+    return errors
+
+
+def _validate_additional_settings(app: dict, app_name: str) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
     raw = app.get("additionalSettings")
     if raw is None:
@@ -236,34 +237,28 @@ def _validate_additional_settings(
 
     for key, replacement in DEPRECATED_SETTINGS_KEYS.items():
         if key in settings:
-            warnings.append(
-                f"{app_name}: deprecated key '{key}', use '{replacement}' instead"
-            )
+            warnings.append(f"{app_name}: deprecated key '{key}', use '{replacement}' instead")
 
-    url = app.get("url", "")
-    effective_source = app.get("overrideSource") or detect_source_from_url(url)
-    if effective_source:
-        valid_keys = _valid_keys_for_source(effective_source)
+    source = effective_source(app)
+    if source:
+        valid_keys = _valid_keys_for_source(source)
         for key in settings:
             if key not in valid_keys:
-                belongs_to = [
-                    s for s, keys in SOURCE_SPECIFIC_KEYS.items()
-                    if key in keys and s != effective_source
-                ]
+                belongs_to = [s for s, keys in SOURCE_SPECIFIC_KEYS.items() if key in keys and s != source]
                 if belongs_to:
                     warnings.append(
-                        f"{app_name}: additionalSettings key '{key}' "
-                        f"is for {'/'.join(belongs_to)}, not {effective_source}"
+                        f"{app_name}: additionalSettings key '{key}' is for {'/'.join(belongs_to)}, not {source}"
                     )
 
     return errors, warnings
 
 
-def validate_app(app: dict[str, Any], index: int) -> tuple[list[str], list[str]]:
+def validate_app(app: dict[str, Any], file_name: str) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
-    app_name = app.get("name", f"app[{index}]")
+    app_name = app.get("name", file_name)
 
     errors += _validate_required_fields(app, app_name)
+    errors += _validate_known_fields(app, app_name)
     errors += _validate_url(app, app_name)
 
     src_errors, src_warnings = _validate_override_source(app, app_name)
@@ -295,45 +290,64 @@ def check_duplicate_ids(apps: list[dict[str, Any]]) -> list[str]:
             continue
 
         if app_id in ids_seen:
-            errors.append(
-                f"Duplicate ID '{app_id}': '{ids_seen[app_id]}' and '{app_name}'"
-            )
+            errors.append(f"Duplicate ID '{app_id}': '{ids_seen[app_id]}' and '{app_name}'")
         else:
             ids_seen[app_id] = app_name
 
     return errors
 
 
-def validate_json(input_file: str) -> int:
+def check_file_names(app_files: list[tuple[Path, dict[str, Any]]]) -> list[str]:
+    errors = []
+    paths_by_slug: dict[str, list[Path]] = {}
+    for path, app in app_files:
+        slug = app_slug(app)
+        if not slug:
+            errors.append(
+                f"{path.name}: display name has no ASCII letters or digits for a file name; set meta.nameOverride"
+            )
+            continue
+        paths_by_slug.setdefault(slug, []).append(path)
+        expected = app_path(app, path.parent).name
+        if path.name != expected:
+            errors.append(f"{path.name}: should be named {expected} after its display name (run 'just normalize')")
+
+    for slug, paths in paths_by_slug.items():
+        if len(paths) > 1:
+            names = ", ".join(path.name for path in paths)
+            errors.append(f"{names}: display names collide on file name '{slug}.json'; give one a meta.nameOverride")
+    return errors
+
+
+def _print_errors(errors: list[str]) -> None:
+    print(f"Validation failed with {len(errors)} error(s):\n")
+    for error in errors:
+        print(f"  x {error}")
+
+
+def validate_json() -> int:
     schema_errors = _check_schema_default_user_agent()
     if schema_errors:
-        print(f"Validation failed with {len(schema_errors)} error(s):\n")
-        for error in schema_errors:
-            print(f"  x {error}")
+        _print_errors(schema_errors)
         return 1
 
     try:
-        with open(input_file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except json.JSONDecodeError as e:
-        print(f"Invalid JSON: {e}")
-        return 1
-    except FileNotFoundError:
-        print(f"File not found: {input_file}")
+        app_files = load_app_files()
+        settings = load_pack_settings()
+    except PackError as e:
+        _print_errors([str(e)])
         return 1
 
-    if "apps" not in data:
-        print("Missing 'apps' key in JSON")
-        return 1
-
-    apps = data["apps"]
+    apps = [app for _, app in app_files]
     all_errors, all_warnings = [], []
 
-    for i, app in enumerate(apps):
-        errors, warnings = validate_app(app, i)
+    for path, app in app_files:
+        errors, warnings = validate_app(app, path.name)
         all_errors.extend(errors)
         all_warnings.extend(warnings)
 
+    all_errors.extend(check_file_names(app_files))
+    all_errors.extend(check_category_colors(settings))
     all_errors.extend(check_duplicate_ids(apps))
 
     if all_warnings:
@@ -343,9 +357,7 @@ def validate_json(input_file: str) -> int:
         print()
 
     if all_errors:
-        print(f"Validation failed with {len(all_errors)} error(s):\n")
-        for error in all_errors:
-            print(f"  x {error}")
+        _print_errors(all_errors)
         return 1
 
     print(f"Validation passed: {len(apps)} apps checked", end="")
@@ -357,8 +369,4 @@ def validate_json(input_file: str) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python validate-json.py <json_file>")
-        sys.exit(1)
-
-    sys.exit(validate_json(sys.argv[1]))
+    sys.exit(validate_json())

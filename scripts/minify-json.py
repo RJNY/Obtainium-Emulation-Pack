@@ -1,47 +1,43 @@
-"""Minify applications.json into the release JSON."""
+"""Build the minified release JSON from src/apps/ and src/settings.json."""
 
 import argparse
 import json
-from typing import Any
+import sys
+from pathlib import Path
 
-from utils import (
-    get_additional_settings,
-    hydrate_app_fields,
-    should_include_app,
-    stringify_additional_settings,
-)
+from constants import PACK_JSON
+from help_formatter import StyledHelpFormatter
+from pack import PackError, load_apps, load_pack_settings, repo_relative
+from utils import export_app, should_include_app
 
 
-def minify_json(input_file: str, output_file: str) -> None:
-    with open(input_file, "r", encoding="utf-8") as f:
-        data: dict[str, Any] = json.load(f)
+def minify_json(output_file: Path) -> int:
+    try:
+        apps = [export_app(app) for app in load_apps() if should_include_app(app)]
+        settings = load_pack_settings()
+    except PackError as e:
+        print(f"Error: {e}")
+        return 1
+    if not apps:
+        print("Error: no apps to export")
+        return 1
 
-    if "apps" in data:
-        filtered_apps = []
-        for app in data["apps"]:
-            if should_include_app(app):
-                app_copy = hydrate_app_fields(app)
-                app_copy.pop("meta", None)
-                settings = get_additional_settings(app_copy)
-                source = app_copy.get("overrideSource")
-                app_copy["additionalSettings"] = stringify_additional_settings(settings, source)
-                filtered_apps.append(app_copy)
-        data["apps"] = filtered_apps
-
-    with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
-
-    print(
-        f"Minified JSON saved to {output_file} ({len(data.get('apps', []))} apps included)"
-    )
+    pack = {"apps": apps, "settings": settings}
+    output_file.write_text(json.dumps(pack, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print(f"Minified JSON saved to {repo_relative(output_file)} ({len(apps)} apps included)")
+    return 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Minify applications.json into the release JSON"
+        description="Build the minified release JSON.",
+        formatter_class=StyledHelpFormatter,
     )
-    parser.add_argument("input", help="Input JSON file")
-    parser.add_argument("output", help="Output JSON file")
-
-    args = parser.parse_args()
-    minify_json(args.input, args.output)
+    parser.add_argument(
+        "output",
+        nargs="?",
+        type=Path,
+        default=PACK_JSON,
+        help=f"Output JSON file (default: {PACK_JSON.name})",
+    )
+    sys.exit(minify_json(parser.parse_args().output))

@@ -1,0 +1,13 @@
+{
+  "id": "com.retrohrai.launcher",
+  "url": "https://github.com/retrohrai/Releases",
+  "author": "retrohrai",
+  "name": "RetroHrai",
+  "additionalSettings": {
+    "about": "Retro game launcher"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}

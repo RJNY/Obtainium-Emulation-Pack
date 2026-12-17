@@ -1,0 +1,14 @@
+{
+  "id": "org.tvp.kirikiri2_yuri_debloated_10309",
+  "url": "https://github.com/enaix/Kirikiroid2-debloated",
+  "author": "enaix",
+  "name": "Kirikiroid2-debloated",
+  "additionalSettings": {
+    "apkFilterRegEx": "yuri.*\\.apk$",
+    "about": "KiriKiri visual novel engine player (debloated Yuri build)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

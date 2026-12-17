@@ -1,0 +1,13 @@
+{
+  "id": "com.raofflineproxy",
+  "url": "https://github.com/misantronic/RAOfflineProxy",
+  "author": "misantronic",
+  "name": "RAOfflineProxy",
+  "additionalSettings": {
+    "about": "Offline RetroAchievements proxy"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

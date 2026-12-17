@@ -1,0 +1,13 @@
+{
+  "id": "xyz.blacksheep.mjolnir",
+  "url": "https://github.com/blacksheepmvp/mjolnir",
+  "author": "blacksheepmvp",
+  "name": "Mjolnir",
+  "additionalSettings": {
+    "about": "Home button router for dual-screen devices"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

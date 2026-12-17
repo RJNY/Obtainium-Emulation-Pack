@@ -1,0 +1,13 @@
+{
+  "id": "com.rfandango.haku_x",
+  "url": "https://github.com/rfandango/hakuX",
+  "author": "rfandango",
+  "name": "Hakux",
+  "additionalSettings": {
+    "about": "Original Xbox emulator (Adreno fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

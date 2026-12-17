@@ -1,0 +1,13 @@
+{
+  "id": "io.wip.pico8",
+  "url": "https://github.com/Macs75/pico8-android",
+  "author": "Macs75",
+  "name": "Pico8 Android",
+  "additionalSettings": {
+    "about": "PICO-8 fantasy console frontend"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

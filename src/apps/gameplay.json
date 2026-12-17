@@ -1,0 +1,17 @@
+{
+  "id": "app.gameplay",
+  "url": "https://github.com/intercontinentalmassacre/Gameplay",
+  "author": "intercontinentalmassacre",
+  "name": "Gameplay",
+  "additionalSettings": {
+    "apkFilterRegEx": "Gameplay-modern-release\\.apk$",
+    "about": "Windows game launcher with dual-screen support"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

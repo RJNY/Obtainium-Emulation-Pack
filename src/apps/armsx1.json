@@ -1,0 +1,13 @@
+{
+  "id": "com.nanodata.armsx",
+  "url": "https://github.com/ARMSX2/ARMSX1",
+  "author": "ARMSX2",
+  "name": "ARMSX1",
+  "additionalSettings": {
+    "about": "PlayStation 1 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

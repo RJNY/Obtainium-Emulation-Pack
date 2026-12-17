@@ -1,0 +1,13 @@
+{
+  "id": "pup.app.mimir",
+  "url": "https://github.com/ItsRetroPup/Mimir",
+  "author": "ItsRetroPup",
+  "name": "Mimir",
+  "additionalSettings": {
+    "about": "On-device ROM library organizer"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

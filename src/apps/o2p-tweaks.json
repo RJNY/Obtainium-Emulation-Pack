@@ -1,0 +1,16 @@
+{
+  "id": "app.o2ptweaks",
+  "url": "https://github.com/FeralAI/o2ptweaks.app",
+  "author": "FeralAI",
+  "name": "O2P Tweaks",
+  "additionalSettings": {
+    "about": "AYN Odin 2 Portal system tweaks"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

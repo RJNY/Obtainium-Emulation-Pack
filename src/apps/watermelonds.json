@@ -1,0 +1,21 @@
+{
+  "id": "me.magnum.melondualds",
+  "url": "https://github.com/SapphireRhodonite/WatermelonDS",
+  "author": "SapphireRhodonite",
+  "name": "WatermelonDS",
+  "additionalSettings": {
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "WatermelonDS",
+    "about": "Nintendo DS emulator (melonDS fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "WatermelonDS"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "com.emulnk",
+  "url": "https://github.com/EmuLnk/emulnk",
+  "author": "EmuLnk",
+  "name": "Emulnk",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "about": "Live game dashboard for a second screen"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

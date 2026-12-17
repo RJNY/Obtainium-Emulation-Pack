@@ -1,0 +1,13 @@
+{
+  "id": "com.joeysretro.joey64",
+  "url": "https://github.com/JoeysRetroHandhelds/Joey64",
+  "author": "JoeysRetroHandhelds",
+  "name": "Joey64",
+  "additionalSettings": {
+    "about": "Nintendo 64 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

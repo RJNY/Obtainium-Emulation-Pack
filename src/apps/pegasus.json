@@ -1,0 +1,17 @@
+{
+  "id": "org.pegasus_frontend.android",
+  "url": "https://github.com/mmatyas/pegasus-frontend",
+  "author": "mmatyas",
+  "name": "Pegasus",
+  "additionalSettings": {
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "apkFilterRegEx": "android64",
+    "about": "Cross-platform graphical game launcher"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}
