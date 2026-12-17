@@ -81,7 +81,8 @@ if __name__ == "__main__":
         formatter_class=StyledHelpFormatter,
     )
     parser.add_argument(
-        "--output", "-o",
+        "--output",
+        "-o",
         type=Path,
         default=DEFAULT_OUTPUT,
         help=f"Output path (default: {repo_relative(DEFAULT_OUTPUT)})",

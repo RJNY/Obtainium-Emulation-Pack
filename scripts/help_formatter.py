@@ -23,7 +23,6 @@ def _visible_len(s: str) -> int:
 
 
 class StyledHelpFormatter(argparse.HelpFormatter):
-
     def __init__(self, prog: str, **kwargs) -> None:
         kwargs.setdefault("max_help_position", 36)
         super().__init__(prog, **kwargs)
@@ -70,8 +69,7 @@ class StyledHelpFormatter(argparse.HelpFormatter):
         return result
 
     def _format_action(self, action):
-        help_position = min(self._action_max_length + 2,
-                            self._max_help_position)
+        help_position = min(self._action_max_length + 2, self._max_help_position)
         help_width = max(self._width - help_position, 11)
         action_width = help_position - self._current_indent - 2
         action_header = self._format_action_invocation(action)
@@ -102,8 +100,8 @@ class StyledHelpFormatter(argparse.HelpFormatter):
                 parts.append(f"{' ' * indent_first}{help_lines[0]}\n")
                 for line in help_lines[1:]:
                     parts.append(f"{' ' * help_position}{line}\n")
-        elif not action_header.endswith('\n'):
-            parts.append('\n')
+        elif not action_header.endswith("\n"):
+            parts.append("\n")
 
         for subaction in self._iter_indented_subactions(action):
             parts.append(self._format_action(subaction))

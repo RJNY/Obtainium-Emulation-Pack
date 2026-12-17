@@ -32,7 +32,9 @@ class EffectiveSourceTest(unittest.TestCase):
 
 class ParseOwnerRepoTest(unittest.TestCase):
     def test_parses_owner_repo_and_lowercased_host(self) -> None:
-        self.assertEqual(utils.parse_owner_repo("https://GitHub.com/Owner/Repo/releases"), ("Owner", "Repo", "github.com"))
+        self.assertEqual(
+            utils.parse_owner_repo("https://GitHub.com/Owner/Repo/releases"), ("Owner", "Repo", "github.com")
+        )
 
     def test_rejects_url_without_repo(self) -> None:
         with self.assertRaises(ValueError):

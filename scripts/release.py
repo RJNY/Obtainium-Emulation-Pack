@@ -85,8 +85,21 @@ def check_on_main_branch() -> None:
 
 def check_readme_bot_idle() -> None:
     result = run(
-        ["gh", "run", "list", "--workflow", README_WORKFLOW, "--branch", RELEASE_BRANCH,
-         "--limit", "1", "--json", "status", "--jq", ".[0].status"],
+        [
+            "gh",
+            "run",
+            "list",
+            "--workflow",
+            README_WORKFLOW,
+            "--branch",
+            RELEASE_BRANCH,
+            "--limit",
+            "1",
+            "--json",
+            "status",
+            "--jq",
+            ".[0].status",
+        ],
         capture=True,
         check=False,
     )
@@ -295,10 +308,7 @@ def make_app_reference_link(app: dict[str, Any]) -> str:
     return f"[{ref_key}]: {obtainium_link}"
 
 
-CHANGES_TABLE_HEADER = (
-    "| App | Add to Obtainium | Change | In pack |\n"
-    "|-----|------------------|--------|:-------:|"
-)
+CHANGES_TABLE_HEADER = "| App | Add to Obtainium | Change | In pack |\n|-----|------------------|--------|:-------:|"
 
 
 def generate_changes_table(
@@ -381,9 +391,11 @@ def load_commit_logins(since_tag: str | None) -> dict[str, str]:
         return {}
     result = run(
         [
-            "gh", "api",
+            "gh",
+            "api",
             f"repos/{REPO_SLUG}/compare/{since_tag}...HEAD",
-            "--jq", r'.commits[] | [.sha, (.author.login // "")] | @tsv',
+            "--jq",
+            r'.commits[] | [.sha, (.author.login // "")] | @tsv',
         ],
         capture=True,
         check=False,
@@ -487,9 +499,7 @@ def generate_release_notes(
 def edit_release_notes(notes: str) -> str:
     editor = os.environ.get("EDITOR", "vim")
 
-    with tempfile.NamedTemporaryFile(
-        suffix="-release-notes.md", mode="w", delete=False, prefix="obtainium-"
-    ) as f:
+    with tempfile.NamedTemporaryFile(suffix="-release-notes.md", mode="w", delete=False, prefix="obtainium-") as f:
         f.write(notes)
         tmp_path = f.name
 
@@ -514,7 +524,9 @@ def check_head_pushed() -> None:
     head = run(["git", "rev-parse", "HEAD"], capture=True).stdout.strip()
     remote = run(["git", "rev-parse", f"origin/{RELEASE_BRANCH}"], capture=True).stdout.strip()
     if head != remote:
-        print(f"Error: HEAD is not origin/{RELEASE_BRANCH}. Push {RELEASE_BRANCH} first so the tag points at a published commit.")
+        print(
+            f"Error: HEAD is not origin/{RELEASE_BRANCH}. Push {RELEASE_BRANCH} first so the tag points at a published commit."
+        )
         sys.exit(1)
 
 
@@ -538,23 +550,28 @@ def main() -> None:
         formatter_class=StyledHelpFormatter,
     )
     parser.add_argument(
-        "--version", "-v",
+        "--version",
+        "-v",
         help="Release version (e.g. v7.5.0). Prompts if not provided.",
     )
     parser.add_argument(
-        "--notes", "-n",
+        "--notes",
+        "-n",
         help="Release notes markdown string. Skips generation and editor.",
     )
     parser.add_argument(
-        "--notes-file", "-f",
+        "--notes-file",
+        "-f",
         help="Path to a file containing release notes. Skips generation and editor.",
     )
     parser.add_argument(
-        "--since", "-s",
+        "--since",
+        "-s",
         help="Override base tag for diff (e.g. v7.5.0). Defaults to latest tag.",
     )
     parser.add_argument(
-        "--dry-run", "--dryrun",
+        "--dry-run",
+        "--dryrun",
         action="store_true",
         help="Show what would happen without making changes.",
     )

@@ -113,7 +113,11 @@ def _prompt_name_override(name: str) -> str | None:
                 print("  Will set additionalSettings.appName and meta.nameOverride")
             print(f"  File: {repo_relative(app_file)}")
             return override or None
-        problem = f"{app_file.name} is taken by another app" if app_file.stem else "The name has no letters or digits for a file name"
+        problem = (
+            f"{app_file.name} is taken by another app"
+            if app_file.stem
+            else "The name has no letters or digits for a file name"
+        )
         print(f"  {problem}. Pick a distinct name override.")
         override = input("App name override: ").strip()
 

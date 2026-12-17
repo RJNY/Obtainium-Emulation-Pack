@@ -17,8 +17,16 @@ def _names(apps: list[dict]) -> list[str]:
 class DiffAppsTest(unittest.TestCase):
     def test_added_changed_removed(self) -> None:
         kept = make_app(name="Kept")
-        old = _keyed(kept, make_app(name="Changed", url="https://github.com/a/b"), make_app(name="Gone", id="gone", url="https://x/gone"))
-        new = _keyed(kept, make_app(name="Changed", url="https://github.com/a/c"), make_app(name="New", id="new", url="https://x/new"))
+        old = _keyed(
+            kept,
+            make_app(name="Changed", url="https://github.com/a/b"),
+            make_app(name="Gone", id="gone", url="https://x/gone"),
+        )
+        new = _keyed(
+            kept,
+            make_app(name="Changed", url="https://github.com/a/c"),
+            make_app(name="New", id="new", url="https://x/new"),
+        )
         added, changed, removed = release.diff_apps(old, new)
         self.assertEqual((_names(added), _names(changed), _names(removed)), (["New"], ["Changed"], ["Gone"]))
 

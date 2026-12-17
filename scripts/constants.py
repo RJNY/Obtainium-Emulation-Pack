@@ -152,6 +152,7 @@ class SettingDef(NamedTuple):
     is_regex: bool = False
 
 
+# fmt: off
 SETTINGS_SCHEMA: dict[str, SettingDef] = {
     "includePrereleases":           SettingDef(False,  _GITHUB_LIKE),
     "fallbackToOlderReleases":      SettingDef(True,   frozenset({"GitHub", "Codeberg", "GitLab", "SourceHut", "APKPure", "APKMirror"})),
@@ -207,10 +208,9 @@ SETTINGS_SCHEMA: dict[str, SettingDef] = {
     "includeZips":                  SettingDef(False,  ALL_SOURCES),
     "zippedApkFilterRegEx":         SettingDef("",     ALL_SOURCES, is_regex=True),
 }
+# fmt: on
 
-COMMON_SETTINGS_KEYS: set[str] = {
-    key for key, s in SETTINGS_SCHEMA.items() if s.sources == ALL_SOURCES
-}
+COMMON_SETTINGS_KEYS: set[str] = {key for key, s in SETTINGS_SCHEMA.items() if s.sources == ALL_SOURCES}
 
 SOURCE_SPECIFIC_KEYS: dict[str, set[str]] = {}
 for _source in VALID_SOURCES:
@@ -218,6 +218,4 @@ for _source in VALID_SOURCES:
     if _keys:
         SOURCE_SPECIFIC_KEYS[_source] = _keys
 
-REGEX_SETTINGS_KEYS: set[str] = {
-    key for key, s in SETTINGS_SCHEMA.items() if s.is_regex
-}
+REGEX_SETTINGS_KEYS: set[str] = {key for key, s in SETTINGS_SCHEMA.items() if s.is_regex}

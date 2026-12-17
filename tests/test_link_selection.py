@@ -18,7 +18,9 @@ class AlphanumericSortTest(unittest.TestCase):
 
     def test_sort_by_last_segment(self) -> None:
         links = ["https://x/z/app-2.apk", "https://x/a/app-10.apk"]
-        self.assertEqual(live_test._sort_links(links, sort_by_last_segment=True), ["https://x/z/app-2.apk", "https://x/a/app-10.apk"])
+        self.assertEqual(
+            live_test._sort_links(links, sort_by_last_segment=True), ["https://x/z/app-2.apk", "https://x/a/app-10.apk"]
+        )
 
 
 class ApkFilterTest(unittest.TestCase):
@@ -34,7 +36,9 @@ class ApkFilterTest(unittest.TestCase):
 
 class VersionExtractionTest(unittest.TestCase):
     def test_whole_match_without_group(self) -> None:
-        self.assertEqual(live_test._extract_version("Emu-v1.2.3.apk", {"versionExtractionRegEx": r"\d+\.\d+\.\d+"}), ("1.2.3", None))
+        self.assertEqual(
+            live_test._extract_version("Emu-v1.2.3.apk", {"versionExtractionRegEx": r"\d+\.\d+\.\d+"}), ("1.2.3", None)
+        )
 
     def test_bare_group_number(self) -> None:
         settings = {"versionExtractionRegEx": r"Emu-(\d+)\.apk", "matchGroupToUse": "1"}

@@ -67,13 +67,20 @@ def _ensure_label_exists(kind: IssueKind) -> None:
 def _find_issues(kind: IssueKind, app_name: str) -> list[dict[str, Any]]:
     """Issues of this kind whose title is exactly this app's, so "Eden" never matches "Eden Nightly"."""
     title = kind.title(app_name)
-    result = _run_gh([
-        "issue", "list",
-        "--label", kind.label,
-        "--state", "all",
-        "--search", f"{title} in:title",
-        "--json", "number,title,state,stateReason",
-    ])
+    result = _run_gh(
+        [
+            "issue",
+            "list",
+            "--label",
+            kind.label,
+            "--state",
+            "all",
+            "--search",
+            f"{title} in:title",
+            "--json",
+            "number,title,state,stateReason",
+        ]
+    )
     return [issue for issue in _parse_gh_json(result) or [] if issue.get("title") == title]
 
 
@@ -154,7 +161,9 @@ def _process_repo_status(results: list[dict[str, Any]], run_url: str, dry_run: b
         if repo_warnings and not open_issue and not _was_dismissed(issues):
             _create_issue(REPO_STATUS, name, _repo_status_body(app, run_url))
         elif not repo_warnings and open_issue:
-            comment = f"**{name}**'s repo warning cleared in the latest scheduled test run.\n\n[Workflow run]({run_url})"
+            comment = (
+                f"**{name}**'s repo warning cleared in the latest scheduled test run.\n\n[Workflow run]({run_url})"
+            )
             _close_issue(open_issue, name, comment)
 
 
