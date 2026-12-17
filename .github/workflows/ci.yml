@@ -52,10 +52,16 @@ jobs:
           mkdir -p lint-report
           echo "$PR_NUMBER" > lint-report/pr-number
           ruff check --output-format=github scripts tests || true
+          ruff format --check --output-format=github scripts tests || true
           set +e
           ruff check --output-format=concise scripts tests > lint-report/output.txt
-          status=$?
+          lint_status=$?
+          ruff format --check scripts tests >> lint-report/output.txt 2>&1
+          format_status=$?
+          status=0
+          if [ "$lint_status" != 0 ] || [ "$format_status" != 0 ]; then status=1; fi
           echo "$status" > lint-report/status
+          cat lint-report/output.txt
           exit "$status"
 
       - name: Upload lint report
@@ -104,5 +110,5 @@ jobs:
       - name: Fail if lint failed
         if: steps.lint.outcome == 'failure'
         run: |
-          echo "ruff found problems. See the Lint step, or run 'just lint' locally."
+          echo "ruff found lint or formatting problems. See the Lint step, or run 'just lint' locally."
           exit 1

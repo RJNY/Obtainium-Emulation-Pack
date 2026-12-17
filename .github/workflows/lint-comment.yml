@@ -55,17 +55,17 @@ jobs:
               echo "Lint passed and there is no earlier comment. Nothing to post."
               exit 0
             fi
-            printf '%s\n**Lint passes** as of %s.\n' "$MARKER" "$HEAD_SHA" > body.md
+            printf '%s\n**Lint and formatting pass** as of %s.\n' "$MARKER" "$HEAD_SHA" > body.md
           else
             {
               echo "$MARKER"
-              echo "**Lint found problems** in $HEAD_SHA. Fix them and push again:"
+              echo "**Lint or formatting problems** in $HEAD_SHA. Fix them and push again:"
               echo ""
               echo '````text'
               head -c 60000 lint-report/output.txt
               echo '````'
               echo ""
-              echo "Run \`just lint\` to check locally. Many fixes are automatic with \`ruff check --fix scripts tests\`."
+              echo "Run \`just lint\` to check locally. \`just format\` fixes formatting, and \`ruff check --fix scripts tests\` fixes many lint problems."
             } > body.md
           fi
 

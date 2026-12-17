@@ -154,7 +154,7 @@ If a site genuinely requires something different, set `requestHeader` on that on
 Pull requests and pushes to `main` are checked by GitHub Actions (`ci.yml`, single job):
 
 1. **Generated-file guard** (PRs only) - fails if the PR edits `README.md` or `pages/table.md`
-2. **Lint** - `ruff check` on `scripts/` and `tests/`, at the version pinned in `requirements-dev.txt`. Problems show inline on the PR's changed files, and `lint-comment.yml` posts them as a PR comment that it updates on each push. The job still runs the remaining steps, then fails at the end if lint failed
+2. **Lint** - `ruff check` and `ruff format --check` on `scripts/` and `tests/`, at the version pinned in `requirements-dev.txt`. CI only reports formatting problems; it never rewrites your files. Problems show inline on the PR's changed files, and `lint-comment.yml` posts them as a PR comment that it updates on each push. The job still runs the remaining steps, then fails at the end if lint failed
 3. **Unit tests** - offline tests for the scripts in `tests/`
 4. **Validate** - structural checks, regex syntax, source types
 5. **Test** - verifies all app configs resolve to real APKs
@@ -209,7 +209,8 @@ Run `just` to see all available commands. Recipes with `*args` accept `-h` for h
 | `just test AppName`           | Live-test a single app by name (partial match)              |
 | `just test --verbose --apks`   | Live-test all apps with full APK URL details                |
 | `just unit`                   | Run the offline unit tests for the scripts (`tests/`)       |
-| `just lint`                   | Lint `scripts/` and `tests/` with the pinned ruff version   |
+| `just lint`                   | Check lint and formatting in `scripts/` and `tests/`        |
+| `just format`                 | Rewrite `scripts/` and `tests/` in ruff's format            |
 | `just test-cron`              | Dry-run the scheduled test workflow (no issues created)     |
 | `just generate`               | Generate all output files (README preview, release JSON)    |
 | `just generate readme`        | Preview the README in `out/README.md`                       |
