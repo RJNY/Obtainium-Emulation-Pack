@@ -1,0 +1,14 @@
+{
+  "id": "com.gin649.gltdslauncher",
+  "url": "https://github.com/Gin649/Game-Log-Tracker-DS-Launcher",
+  "author": "Gin649",
+  "name": "Game Log Tracker",
+  "additionalSettings": {
+    "appName": "Game Log Tracker",
+    "about": "RetroAchievements tracker and dual-screen frontend for handhelds like the AYN Thor"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}
