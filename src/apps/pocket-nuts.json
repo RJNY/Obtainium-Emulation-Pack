@@ -1,0 +1,16 @@
+{
+  "id": "com.brumeh.pocketnuts",
+  "url": "https://github.com/BruhMeh/pocket-nuts",
+  "author": "BruhMeh",
+  "name": "Pocket Nuts",
+  "additionalSettings": {
+    "about": "AYANEO and Konkr handheld system tweaks"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

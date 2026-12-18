@@ -1,0 +1,16 @@
+{
+  "id": "com.brumeh.pocketbolts",
+  "url": "https://github.com/BruhMeh/pocket-bolts",
+  "author": "BruhMeh",
+  "name": "Pocket Bolts",
+  "additionalSettings": {
+    "about": "RetroArch and emulator setup for AYANEO and Konkr handhelds"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}
