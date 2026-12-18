@@ -67,7 +67,7 @@ This will:
 - Auto-detect the source, author, and app name
 - Auto-detect the Android package ID when possible (repo `applicationId` / `namespace`, then latest release APK manifest)
 - Warn right away if the app's file name or package ID is already taken
-- Ask you to confirm or edit the package ID, then pick one or more categories
+- Ask you to confirm or edit the package ID, then pick a category
 - Generate proper Obtainium settings
 - Save the app as `src/apps/<app-name>.json`
 

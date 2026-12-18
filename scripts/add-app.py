@@ -149,14 +149,10 @@ def _prompt_package_id(url: str, source: str, existing_apps: list[dict]) -> str 
     return app_id
 
 
-def _prompt_categories() -> list[str]:
-    categories = [select_menu("Select category:", CATEGORIES)]
-    print(f"  Selected: {categories[0]}")
-    while len(categories) < len(CATEGORIES) and prompt_yes_no("Add another category?", False):
-        remaining = [category for category in CATEGORIES if category not in categories]
-        categories.append(select_menu("Select another category:", remaining))
-        print(f"  Selected: {', '.join(categories)}")
-    return categories
+def _prompt_category() -> str:
+    category = select_menu("Select category:", CATEGORIES)
+    print(f"  Selected: {category}")
+    return category
 
 
 def generate_app_entry(
@@ -247,7 +243,7 @@ def main() -> int:
         print("Cancelled.")
         return 1
 
-    categories = _prompt_categories()
+    category = _prompt_category()
 
     readme_only = not prompt_yes_no("Include in the pack?", not _names_using_id(existing_apps, app_id))
     print(f"  Include in the pack: {'No' if readme_only else 'Yes'}")
@@ -268,7 +264,7 @@ def main() -> int:
         url=url,
         author=author,
         name=name,
-        categories=categories,
+        categories=[category],
         source=source,
         readme_only=readme_only,
         include_prereleases=include_prereleases,
