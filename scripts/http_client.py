@@ -67,7 +67,7 @@ def _is_timeout(error: OSError) -> bool:
 
 
 def _read_with_timeout_retry(req: Request, timeout: int, ctx: ssl.SSLContext) -> Response:
-    """Retry only timeouts, backing off: purei.org has stalled for over a minute. Other errors are real."""
+    """Retry only timeouts, backing off: some download hosts stall for over a minute. Other errors are real."""
     for delay in TIMEOUT_RETRY_DELAYS_SECONDS:
         try:
             return _read_response(req, timeout, ctx)
