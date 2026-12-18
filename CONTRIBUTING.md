@@ -178,7 +178,7 @@ If your branch is older than this change, merging `main` gives you a modify/dele
 
 ### The release JSON is not committed
 
-`obtainium-emulation-pack-latest.json` is a build output. It is gitignored and published as an asset on each GitHub release, so the newest pack is always at `https://github.com/RJNY/Obtainium-Emulation-Pack/releases/latest/download/obtainium-emulation-pack-latest.json`. Don't commit it.
+`obtainium-emulation-pack-latest.json` is a local build output. It is gitignored, so don't commit it. Each GitHub release ships one file, `obtainium-emulation-pack-vX.X.X.json`, which CI builds from the tag.
 
 If your branch is older than this change, merging `main` gives you a one-time modify/delete conflict on that file. Resolve it with `git rm obtainium-emulation-pack-latest.json`.
 

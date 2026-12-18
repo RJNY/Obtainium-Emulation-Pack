@@ -48,9 +48,7 @@ jobs:
         run: python scripts/validate-json.py
 
       - name: Build release JSON
-        run: |
-          python scripts/minify-json.py
-          cp obtainium-emulation-pack-latest.json "obtainium-emulation-pack-$TAG.json"
+        run: python scripts/minify-json.py "obtainium-emulation-pack-$TAG.json"
 
       - name: Publish GitHub release
         env:
@@ -61,6 +59,4 @@ jobs:
           else
             notes=(--notes-file "$RUNNER_TEMP/notes.md")
           fi
-          gh release create "$TAG" --verify-tag --title "$TAG" "${notes[@]}" \
-            "obtainium-emulation-pack-$TAG.json" \
-            obtainium-emulation-pack-latest.json
+          gh release create "$TAG" --verify-tag --title "$TAG" "${notes[@]}" "obtainium-emulation-pack-$TAG.json"

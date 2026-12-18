@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from constants import APPS_DIR, GITHUB_NOREPLY_SUFFIX, PACK_JSON, REPO_ROOT
+from constants import APPS_DIR, GITHUB_NOREPLY_SUFFIX, REPO_ROOT
 from help_formatter import StyledHelpFormatter
 from pack import PackError, app_slug, load_apps, repo_relative
 from utils import (
@@ -658,9 +658,8 @@ def main() -> None:
         print(f"    2. git push origin {version}")
         print(f"    3. release.yml builds the JSON and publishes {version}")
         print()
-        print("  Assets (built by CI):")
+        print("  Asset (built by CI):")
         print(f"    - obtainium-emulation-pack-{version}.json")
-        print(f"    - {PACK_JSON.name}")
         print()
         return
 
