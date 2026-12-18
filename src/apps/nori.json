@@ -1,0 +1,17 @@
+{
+  "id": "app.nori",
+  "url": "https://github.com/nori-launcher/Nori",
+  "author": "nori-launcher",
+  "name": "Nori",
+  "additionalSettings": {
+    "apkFilterRegEx": "Nori-[0-9.]+\\.apk$",
+    "about": "Clean emulation frontend for 4:3/16:9 handhelds"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://playnori.app"
+  }
+}
