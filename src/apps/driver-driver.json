@@ -1,0 +1,16 @@
+{
+  "id": "com.ubercharged.driverdriver",
+  "url": "https://github.com/chosen-man/driver-driver",
+  "author": "chosen-man",
+  "name": "Driver Driver",
+  "additionalSettings": {
+    "about": "Find Turnip and Adreno drivers and track which ones work per game"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}
