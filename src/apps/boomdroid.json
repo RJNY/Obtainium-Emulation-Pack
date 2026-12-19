@@ -1,0 +1,18 @@
+{
+  "id": "io.github.itsretropup.boomdroid",
+  "url": "https://github.com/ItsRetroPup/BoomDroid",
+  "author": "ItsRetroPup",
+  "name": "BoomDroid",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "appName": "BoomDroid"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "BoomDroid"
+  }
+}
