@@ -46,6 +46,14 @@ class CategoryTablesTest(unittest.TestCase):
         tables = readme.generate_category_tables([make_app(meta={"nameOverride": "Shown Name"})])
         self.assertIn(">Shown Name<", tables)
 
+    def test_description_comes_from_about(self) -> None:
+        tables = readme.generate_category_tables([make_app(additionalSettings={"about": "Example emulator"})])
+        self.assertIn("</a> | Example emulator | <a ", tables)
+
+    def test_description_cannot_break_the_table_row(self) -> None:
+        tables = readme.generate_category_tables([make_app(additionalSettings={"about": "One | two\nthree"})])
+        self.assertIn("| One \\| two three |", tables)
+
 
 class BuildReadmeTest(unittest.TestCase):
     def test_stitches_pages_around_the_table(self) -> None:

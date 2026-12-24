@@ -193,6 +193,7 @@ Before committing, run `just build`, then verify:
 - [ ] `just test` passes (all app configs resolve to downloadable APKs)
 - [ ] `README.md` is **not** in your diff (the bot regenerates it)
 - [ ] The README preview (`out/README.md`) shows a friendly application name (use `nameOverride` if not)
+- [ ] The README table describes the app in a few words to a sentence (set `about` in `additionalSettings`)
 - [ ] The README table links to the correct homepage (use `urlOverride` if not)
 - [ ] Apps that shouldn't be auto-installed are table-only via `meta.excludeFromExport: true`
 
