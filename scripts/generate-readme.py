@@ -30,6 +30,8 @@ TABLE_HEADER = [
     "|-----|-------------|------------------|:-------:|",
 ]
 
+MISSING_DESCRIPTION = "_No description yet_"
+
 
 def _group_apps_by_category(apps: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     grouped: defaultdict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -42,7 +44,7 @@ def _group_apps_by_category(apps: list[dict[str, Any]]) -> dict[str, list[dict[s
 def _description(app: dict[str, Any]) -> str:
     """The app's "about" text, made safe for a single Markdown table cell."""
     about = get_additional_settings(app).get("about", "")
-    return " ".join(about.split()).replace("|", "\\|")
+    return " ".join(about.split()).replace("|", "\\|") or MISSING_DESCRIPTION
 
 
 def _table_row(app: dict[str, Any]) -> str:
