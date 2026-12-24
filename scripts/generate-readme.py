@@ -9,7 +9,13 @@ from typing import Any
 from constants import REPO_ROOT
 from help_formatter import StyledHelpFormatter
 from pack import PackError, load_apps, repo_relative
-from utils import get_application_url, get_display_name, in_pack_marker, make_obtainium_link
+from utils import (
+    get_additional_settings,
+    get_application_url,
+    get_display_name,
+    in_pack_marker,
+    make_obtainium_link,
+)
 
 PAGES_DIR = REPO_ROOT / "pages"
 DEFAULT_OUTPUT = REPO_ROOT / "out" / "README.md"
@@ -20,9 +26,11 @@ TABLE_INTRO = [
     "and tap the **Add to Obtainium!** links for just the apps you want.\n",
 ]
 TABLE_HEADER = [
-    "| App | Add to Obtainium | In pack |",
-    "|-----|------------------|:-------:|",
+    "| App | Description | Add to Obtainium | In pack |",
+    "|-----|-------------|------------------|:-------:|",
 ]
+
+MISSING_DESCRIPTION = "_No description yet_"
 
 
 def _group_apps_by_category(apps: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
@@ -33,10 +41,16 @@ def _group_apps_by_category(apps: list[dict[str, Any]]) -> dict[str, list[dict[s
     return {category: grouped[category] for category in sorted(grouped)}
 
 
+def _description(app: dict[str, Any]) -> str:
+    """The app's "about" text, made safe for a single Markdown table cell."""
+    about = get_additional_settings(app).get("about", "")
+    return " ".join(about.split()).replace("|", "\\|") or MISSING_DESCRIPTION
+
+
 def _table_row(app: dict[str, Any]) -> str:
     name = f'<a href="{get_application_url(app)}">{get_display_name(app)}</a>'
     install = f'<a href="{make_obtainium_link(app)}">Add to Obtainium!</a>'
-    return f"| {name} | {install} | {in_pack_marker(app)} |"
+    return f"| {name} | {_description(app)} | {install} | {in_pack_marker(app)} |"
 
 
 def generate_category_tables(apps: list[dict[str, Any]]) -> str:

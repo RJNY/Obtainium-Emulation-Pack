@@ -67,7 +67,9 @@ This will:
 - Auto-detect the source, author, and app name
 - Auto-detect the Android package ID when possible (repo `applicationId` / `namespace`, then latest release APK manifest)
 - Warn right away if the app's file name or package ID is already taken
-- Ask you to confirm or edit the package ID, then pick a category
+- Ask you to confirm or edit the package ID
+- Ask for a short description, suggesting the repo's own when it has one
+- Let you pick a category
 - Generate proper Obtainium settings
 - Save the app as `src/apps/<app-name>.json`
 
@@ -193,6 +195,7 @@ Before committing, run `just build`, then verify:
 - [ ] `just test` passes (all app configs resolve to downloadable APKs)
 - [ ] `README.md` is **not** in your diff (the bot regenerates it)
 - [ ] The README preview (`out/README.md`) shows a friendly application name (use `nameOverride` if not)
+- [ ] The README table describes the app in a few words to a sentence (set `about` in `additionalSettings`)
 - [ ] The README table links to the correct homepage (use `urlOverride` if not)
 - [ ] Apps that shouldn't be auto-installed are table-only via `meta.excludeFromExport: true`
 
