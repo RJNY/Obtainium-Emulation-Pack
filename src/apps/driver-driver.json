@@ -7,7 +7,8 @@
     "about": "Find Turnip and Adreno drivers and track which ones work per game"
   },
   "categories": [
-    "Utilities"
+    "Utilities",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub"
 }
