@@ -58,3 +58,20 @@ class GenerateAppEntryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CategoryMenuTest(unittest.TestCase):
+    def _menu_options(self) -> list[str]:
+        with (
+            mock.patch.object(add_app, "select_menu", return_value="Emulator") as menu,
+            mock.patch("builtins.print"),
+        ):
+            add_app._prompt_category()
+        return menu.call_args.args[1]
+
+    def test_menu_hides_the_maintainer_curated_category(self) -> None:
+        self.assertNotIn(add_app.PICKS_CATEGORY, self._menu_options())
+
+    def test_menu_offers_every_other_category(self) -> None:
+        expected = [category for category in add_app.CATEGORIES if category != add_app.PICKS_CATEGORY]
+        self.assertEqual(self._menu_options(), expected)

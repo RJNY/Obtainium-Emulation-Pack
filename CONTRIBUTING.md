@@ -233,7 +233,7 @@ These fields in the `meta` object control how apps are processed:
 
 ### Table-only entries
 
-`excludeFromExport: true` keeps an app in the README table with a working **Add to Obtainium!** link, but leaves it out of the release JSON.
+`excludeFromExport: true` keeps an app in the README table with a working Obtainium install link (the Obtainium icon in the **Get** column), but leaves it out of the release JSON.
 
 Importing a release JSON installs everything in it, so this is the right setting whenever an app is worth listing but shouldn't land on every device:
 
@@ -245,7 +245,7 @@ This is a distribution decision, not a quality judgment. Table-only entries are 
 
 ## Categories
 
-Apps are organized into categories that appear as sections in the README table:
+Apps are organized into categories that appear as sections in the README table. The exception is `* RJNY's Essentials`: it has no section of its own. Its apps get a star in their real category's table instead, and `just add-app` doesn't offer it.
 
 | Category              | Description                                                                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

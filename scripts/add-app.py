@@ -4,7 +4,7 @@
 import json
 import sys
 
-from constants import CATEGORIES
+from constants import CATEGORIES, PICKS_CATEGORY
 from http_client import fetch_json, github_headers
 from pack import PackError, app_path, load_apps, normalize_app, repo_relative, write_app
 from package_id import format_detection_message, resolve_package_id
@@ -176,7 +176,8 @@ def _prompt_description(url: str, source: str) -> str:
 
 
 def _prompt_category() -> str:
-    category = select_menu("Select category:", CATEGORIES)
+    contributor_categories = [category for category in CATEGORIES if category != PICKS_CATEGORY]
+    category = select_menu("Select category:", contributor_categories)
     print(f"  Selected: {category}")
     return category
 

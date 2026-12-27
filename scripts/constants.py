@@ -26,6 +26,8 @@ OBTAINIUM_LINK_FIELDS = [
 
 GITHUB_NOREPLY_SUFFIX = "@users.noreply.github.com"
 
+PICKS_CATEGORY = "* RJNY's Essentials"
+
 CATEGORIES = [
     "Emulator",
     "Frontend",
@@ -34,7 +36,7 @@ CATEGORIES = [
     "Streaming",
     "Track Only",
     "Utilities",
-    "* RJNY's Essentials",
+    PICKS_CATEGORY,
 ]
 
 APP_KEY_ORDER = [
