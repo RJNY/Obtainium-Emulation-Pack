@@ -1,8 +1,8 @@
 {
   "id": "com.seedlessds.app",
-  "url": "https://github.com/SapphireRhodonite/SeedlessDS/releases",
+  "url": "https://github.com/SapphireRhodonite/SeedlessDS",
   "author": "SapphireRhodonite",
-  "name": "Seedlessds",
+  "name": "SeedlessDS",
   "additionalSettings": {
     "about": "A Nintendo DS emulator app for Android, built for handhelds with physical controls and, above all, for devices"
   },
