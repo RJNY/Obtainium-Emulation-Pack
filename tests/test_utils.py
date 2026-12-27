@@ -91,14 +91,63 @@ class ExportAppTest(unittest.TestCase):
         self.assertEqual(settings["sortMethodChoice"], "date")
 
 
+def _link_payload(app: dict) -> dict:
+    link = utils.make_obtainium_link(app)
+    prefix = f"{REDIRECT_URL}?r={OBTAINIUM_SCHEME}"
+    return json.loads(urllib.parse.unquote(link.removeprefix(prefix)))
+
+
+def _link_settings(app: dict) -> dict:
+    return json.loads(_link_payload(app)["additionalSettings"])
+
+
 class ObtainiumLinkTest(unittest.TestCase):
-    def test_payload_has_link_fields_in_order(self) -> None:
-        link = utils.make_obtainium_link(make_app())
-        prefix = f"{REDIRECT_URL}?r={OBTAINIUM_SCHEME}"
-        self.assertTrue(link.startswith(prefix))
-        payload = json.loads(urllib.parse.unquote(link.removeprefix(prefix)))
-        self.assertEqual(list(payload), OBTAINIUM_LINK_FIELDS)
+    def test_link_has_redirect_prefix(self) -> None:
+        self.assertTrue(utils.make_obtainium_link(make_app()).startswith(f"{REDIRECT_URL}?r={OBTAINIUM_SCHEME}"))
+
+    def test_payload_keeps_link_field_order_and_drops_null_fields(self) -> None:
+        payload = _link_payload(make_app())
+        self.assertNotIn("otherAssetUrls", payload)
+        self.assertNotIn("apkUrls", payload)
+        self.assertEqual(list(payload), [key for key in OBTAINIUM_LINK_FIELDS if key in payload])
         self.assertEqual(payload["preferredApkIndex"], 0)
+
+    def test_omits_false_and_empty_settings_that_obtainium_fills_identically(self) -> None:
+        settings = _link_settings(make_app())
+        for key in ("includePrereleases", "verifyLatestTag", "filterReleaseTitlesByRegEx", "trackOnly", "appName"):
+            self.assertNotIn(key, settings)
+
+    def test_keeps_settings_whose_missing_value_differs_from_the_default(self) -> None:
+        settings = _link_settings(make_app())
+        self.assertEqual(settings["sortMethodChoice"], "date")
+        self.assertIs(settings["fallbackToOlderReleases"], True)
+        self.assertIs(settings["autoApkFilterByArch"], True)
+        self.assertIs(settings["versionDetection"], True)
+        self.assertEqual(settings["apkFilterRegEx"], "")
+        self.assertEqual(settings["versionExtractionRegEx"], "")
+        self.assertEqual(settings["github-creds"], "")
+
+    def test_keeps_omittable_settings_with_non_default_values(self) -> None:
+        settings = _link_settings(make_app(additionalSettings={"includePrereleases": True, "about": "x"}))
+        self.assertIs(settings["includePrereleases"], True)
+        self.assertEqual(settings["about"], "x")
+
+    def test_keeps_html_request_header_and_intermediate_link_entries_whole(self) -> None:
+        hop = {"customLinkFilterRegex": "apk", "filterByLinkText": False, "skipSort": False}
+        app = make_app(
+            url="https://example.com/downloads",
+            overrideSource="HTML",
+            additionalSettings={"intermediateLink": [hop]},
+        )
+        settings = _link_settings(app)
+        self.assertIn("requestHeader", settings)
+        self.assertIn("defaultPseudoVersioningMethod", settings)
+        self.assertEqual(settings["intermediateLink"][0], hop)
+        self.assertNotIn("skipSort", settings)
+
+    def test_omits_empty_intermediate_link_list(self) -> None:
+        settings = _link_settings(make_app(url="https://example.com/downloads", overrideSource="HTML"))
+        self.assertNotIn("intermediateLink", settings)
 
 
 class OrderKeysTest(unittest.TestCase):

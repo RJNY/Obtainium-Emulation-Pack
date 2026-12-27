@@ -24,6 +24,39 @@ OBTAINIUM_LINK_FIELDS = [
     "allowIdChange",
 ]
 
+# Obtainium fills missing settings with its form defaults on import (App.fromJson, since v1.0.0),
+# and reads each of these as false/empty when absent, so a deep link may drop them at that value.
+LINK_OMITTABLE_SETTINGS = frozenset(
+    {
+        "allowInsecure",
+        "appAuthor",
+        "appName",
+        "customLinkFilterRegex",
+        "exemptFromBackgroundUpdates",
+        "filterByLinkText",
+        "filterReleaseNotesByRegEx",
+        "filterReleaseTitlesByRegEx",
+        "includePrereleases",
+        "includeZips",
+        "intermediateLink",
+        "invertAPKFilter",
+        "matchGroupToUse",
+        "matchLinksOutsideATags",
+        "refreshBeforeDownload",
+        "reverseSort",
+        "shizukuPretendToBeGooglePlay",
+        "skipSort",
+        "skipUpdateNotifications",
+        "sortByLastLinkSegment",
+        "trackOnly",
+        "useLatestAssetDateAsReleaseDate",
+        "verifyLatestTag",
+        "versionExtractWholePage",
+        "zippedApkFilterRegEx",
+    }
+)
+LINK_OMITTABLE_VALUES = (False, "", [])
+
 GITHUB_NOREPLY_SUFFIX = "@users.noreply.github.com"
 
 PICKS_CATEGORY = "* RJNY's Essentials"

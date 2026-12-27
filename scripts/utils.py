@@ -10,6 +10,8 @@ from urllib.parse import urlparse
 from constants import (
     APP_FIELD_DEFAULTS,
     APP_KEY_ORDER,
+    LINK_OMITTABLE_SETTINGS,
+    LINK_OMITTABLE_VALUES,
     OBTAINIUM_LINK_FIELDS,
     OBTAINIUM_SCHEME,
     REDIRECT_URL,
@@ -152,8 +154,22 @@ def export_app(app: dict[str, Any]) -> dict[str, Any]:
     return exported
 
 
+def _is_omittable_setting(key: str, value: Any) -> bool:
+    return key in LINK_OMITTABLE_SETTINGS and any(
+        value == omittable and type(value) is type(omittable) for omittable in LINK_OMITTABLE_VALUES
+    )
+
+
+def _link_settings(settings_json: str) -> str:
+    settings = json.loads(settings_json)
+    kept = {key: value for key, value in settings.items() if not _is_omittable_setting(key, value)}
+    return json.dumps(kept, separators=(",", ":"))
+
+
 def make_obtainium_link(app: dict[str, Any]) -> str:
+    """Deep link with null fields and Obtainium-filled defaults omitted to keep the README small."""
     exported = export_app(app)
-    payload = {key: exported.get(key) for key in OBTAINIUM_LINK_FIELDS}
+    exported["additionalSettings"] = _link_settings(exported["additionalSettings"])
+    payload = {key: exported[key] for key in OBTAINIUM_LINK_FIELDS if exported.get(key) is not None}
     encoded = urllib.parse.quote(json.dumps(payload, separators=(",", ":")), safe="")
     return f"{REDIRECT_URL}?r={OBTAINIUM_SCHEME}{encoded}"
