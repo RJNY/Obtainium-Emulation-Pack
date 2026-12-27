@@ -32,7 +32,6 @@ from utils import (
     get_application_url,
     get_display_name,
     hydrate_app_fields,
-    in_pack_marker,
     load_dotenv,
     make_obtainium_link,
     should_include_app,
@@ -293,13 +292,8 @@ def make_app_table_row(app: dict[str, Any], change: str) -> str:
     name = get_display_name(app)
     ref_key = app_slug(app)
     app_link = f"[{name}]({get_application_url(app)})"
-    if change == "Removed":
-        install = "-"
-        in_pack = "-"
-    else:
-        install = f"[Add to Obtainium!][{ref_key}]"
-        in_pack = in_pack_marker(app)
-    return f"| {app_link} | {install} | {change} | {in_pack} |"
+    install = "-" if change == "Removed" else f"[Add to Obtainium!][{ref_key}]"
+    return f"| {app_link} | {install} | {change} |"
 
 
 def make_app_reference_link(app: dict[str, Any]) -> str:
@@ -308,7 +302,7 @@ def make_app_reference_link(app: dict[str, Any]) -> str:
     return f"[{ref_key}]: {obtainium_link}"
 
 
-CHANGES_TABLE_HEADER = "| App | Add to Obtainium | Change | In pack |\n|-----|------------------|--------|:-------:|"
+CHANGES_TABLE_HEADER = "| App | Add to Obtainium | Change |\n|-----|------------------|--------|"
 
 
 def generate_changes_table(

@@ -30,7 +30,8 @@
     "about": "Multi-system emulator (stable builds)"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "HTML",
   "meta": {

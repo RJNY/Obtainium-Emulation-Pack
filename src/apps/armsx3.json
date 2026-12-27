@@ -7,7 +7,8 @@
     "about": "PlayStation 3 emulator (RPCS3 port)"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub"
 }

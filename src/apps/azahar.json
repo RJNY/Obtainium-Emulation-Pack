@@ -11,7 +11,8 @@
     "about": "Nintendo 3DS emulator"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "allowIdChange": true,
   "overrideSource": "GitHub"

@@ -11,7 +11,8 @@
     "about": "Emulation frontend for handhelds"
   },
   "categories": [
-    "Frontend"
+    "Frontend",
+    "* RJNY's Essentials"
   ],
   "allowIdChange": true,
   "overrideSource": "GitHub"

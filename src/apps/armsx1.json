@@ -7,7 +7,8 @@
     "about": "PlayStation 1 emulator"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub"
 }

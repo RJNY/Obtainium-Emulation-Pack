@@ -247,15 +247,16 @@ This is a distribution decision, not a quality judgment. Table-only entries are 
 
 Apps are organized into categories that appear as sections in the README table:
 
-| Category       | Description                                                      |
-| -------------- | ---------------------------------------------------------------- |
-| `Emulator`     | Console/handheld emulators (Dolphin, RetroArch, PPSSPP, etc.)    |
-| `Frontend`     | Emulator launchers and game library managers (Daijisho, Pegasus) |
-| `Launchers`    | Apps that launch other apps or games (Quiver, PokeDaisy)         |
-| `PC Emulation` | Windows/PC game layers (Winlator, etc.)                          |
-| `Streaming`    | Game streaming clients (Moonlight, etc.)                         |
-| `Track Only`   | Version tracking without APK downloads (drivers, meta-packages)  |
-| `Utilities`    | Helper apps (Syncthing, OdinTools, LED controllers, etc.)        |
+| Category              | Description                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `Emulator`            | Console/handheld emulators (Dolphin, RetroArch, PPSSPP, etc.)                                                                       |
+| `Frontend`            | Emulator launchers and game library managers (Daijisho, Pegasus)                                                                    |
+| `Launchers`           | Apps that launch other apps or games (Quiver, PokeDaisy)                                                                            |
+| `PC Emulation`        | Windows/PC game layers (Winlator, etc.)                                                                                             |
+| `Streaming`           | Game streaming clients (Moonlight, etc.)                                                                                            |
+| `Track Only`          | Version tracking without APK downloads (drivers, meta-packages)                                                                     |
+| `Utilities`           | Helper apps (Syncthing, OdinTools, LED controllers, etc.)                                                                           |
+| `* RJNY's Essentials` | The maintainer's essentials: apps every device should have, on top of their real category. Maintainer-curated: don't add it in a PR |
 
 An app can belong to multiple categories. Validation rejects any other category name. To add a category, add it to `CATEGORIES` in `scripts/constants.py` and give it a color in the `categories` entry of `src/settings.json`, since Obtainium groups the pack by category.
 

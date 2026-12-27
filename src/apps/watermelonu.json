@@ -8,7 +8,8 @@
     "about": "Wii U emulator (dual-screen Cemu fork, formerly Cemu DS)"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub"
 }

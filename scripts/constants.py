@@ -34,6 +34,7 @@ CATEGORIES = [
     "Streaming",
     "Track Only",
     "Utilities",
+    "* RJNY's Essentials",
 ]
 
 APP_KEY_ORDER = [

@@ -9,7 +9,8 @@
     "about": "Multi-platform emulation frontend"
   },
   "categories": [
-    "Frontend"
+    "Frontend",
+    "* RJNY's Essentials"
   ],
   "allowIdChange": true,
   "overrideSource": "GitHub",

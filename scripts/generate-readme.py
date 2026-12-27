@@ -9,13 +9,7 @@ from typing import Any
 from constants import REPO_ROOT
 from help_formatter import StyledHelpFormatter
 from pack import PackError, load_apps, repo_relative
-from utils import (
-    get_additional_settings,
-    get_application_url,
-    get_display_name,
-    in_pack_marker,
-    make_obtainium_link,
-)
+from utils import get_additional_settings, get_application_url, get_display_name, make_obtainium_link
 
 PAGES_DIR = REPO_ROOT / "pages"
 DEFAULT_OUTPUT = REPO_ROOT / "out" / "README.md"
@@ -26,8 +20,8 @@ TABLE_INTRO = [
     "and tap the **Add to Obtainium!** links for just the apps you want.\n",
 ]
 TABLE_HEADER = [
-    "| App | Description | Add to Obtainium | In pack |",
-    "|-----|-------------|------------------|:-------:|",
+    "| App | Description | Add to Obtainium |",
+    "|-----|-------------|------------------|",
 ]
 
 MISSING_DESCRIPTION = "_No description yet_"
@@ -50,7 +44,7 @@ def _description(app: dict[str, Any]) -> str:
 def _table_row(app: dict[str, Any]) -> str:
     name = f'<a href="{get_application_url(app)}">{get_display_name(app)}</a>'
     install = f'<a href="{make_obtainium_link(app)}">Add to Obtainium!</a>'
-    return f"| {name} | {_description(app)} | {install} | {in_pack_marker(app)} |"
+    return f"| {name} | {_description(app)} | {install} |"
 
 
 def generate_category_tables(apps: list[dict[str, Any]]) -> str:

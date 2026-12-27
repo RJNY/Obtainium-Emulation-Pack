@@ -11,7 +11,8 @@
     "about": "Game streaming client (Moonlight fork)"
   },
   "categories": [
-    "Streaming"
+    "Streaming",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub"
 }

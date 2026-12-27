@@ -9,7 +9,8 @@
     "about": "Continuous file synchronization"
   },
   "categories": [
-    "Utilities"
+    "Utilities",
+    "* RJNY's Essentials"
   ],
   "allowIdChange": true,
   "overrideSource": "GitHub"

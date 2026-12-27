@@ -11,8 +11,5 @@
   "categories": [
     "Emulator"
   ],
-  "overrideSource": "GitHub",
-  "meta": {
-    "excludeFromExport": true
-  }
+  "overrideSource": "GitHub"
 }

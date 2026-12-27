@@ -84,3 +84,15 @@ class GithubUsernameTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AppTableRowTest(unittest.TestCase):
+    def test_added_row_has_install_link_and_change(self) -> None:
+        row = release.make_app_table_row(make_app(name="New"), "Added")
+        self.assertTrue(row.endswith(f"| [Add to Obtainium!][{release.app_slug(make_app(name='New'))}] | Added |"))
+
+    def test_removed_row_has_no_install_link(self) -> None:
+        self.assertTrue(release.make_app_table_row(make_app(), "Removed").endswith("| - | Removed |"))
+
+    def test_header_matches_row_columns(self) -> None:
+        self.assertTrue(release.CHANGES_TABLE_HEADER.startswith("| App | Add to Obtainium | Change |\n"))

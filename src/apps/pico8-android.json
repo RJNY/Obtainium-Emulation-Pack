@@ -7,7 +7,8 @@
     "about": "PICO-8 fantasy console frontend"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub"
 }

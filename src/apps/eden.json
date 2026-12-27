@@ -14,7 +14,8 @@
     "about": "Nintendo Switch emulator"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "allowIdChange": true,
   "overrideSource": "HTML",

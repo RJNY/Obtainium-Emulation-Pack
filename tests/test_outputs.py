@@ -36,11 +36,17 @@ class CategoryTablesTest(unittest.TestCase):
         section = self._section("Utilities")
         self.assertLess(section.index(">beta<"), section.index(">Zeta<"))
 
-    def test_table_only_apps_are_listed_but_not_marked_in_pack(self) -> None:
+    def test_table_only_apps_are_listed_with_an_install_link(self) -> None:
         rows = [line for line in self._section("Emulator").splitlines() if ">Hidden<" in line]
         self.assertEqual(len(rows), 1)
-        self.assertTrue(rows[0].endswith("| - |"))
-        self.assertIn("Add to Obtainium!", rows[0])
+        self.assertTrue(rows[0].endswith("Add to Obtainium!</a> |"))
+
+    def test_rows_have_name_and_install_columns_only(self) -> None:
+        self.assertIn("| App | Description | Add to Obtainium |\n|-----|-------------|------------------|\n", self.tables)
+
+    def test_tilde_category_sorts_last(self) -> None:
+        tables = readme.generate_category_tables([make_app(categories=["~Picks", "Utilities"])])
+        self.assertLess(tables.index("### Utilities"), tables.index("### ~Picks"))
 
     def test_name_override_is_shown(self) -> None:
         tables = readme.generate_category_tables([make_app(meta={"nameOverride": "Shown Name"})])

@@ -11,11 +11,11 @@
     "about": "PlayStation Remote Play client"
   },
   "categories": [
-    "Streaming"
+    "Streaming",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub",
   "meta": {
-    "excludeFromExport": true,
     "urlOverride": "https://streamingdv.com"
   }
 }

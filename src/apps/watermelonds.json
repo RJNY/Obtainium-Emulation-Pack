@@ -11,7 +11,8 @@
     "about": "Nintendo DS emulator (melonDS fork)"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "allowIdChange": true,
   "overrideSource": "GitHub",

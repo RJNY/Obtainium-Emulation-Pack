@@ -13,7 +13,8 @@
     "about": "GameCube and Wii emulator"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "HTML",
   "meta": {

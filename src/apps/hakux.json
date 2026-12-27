@@ -7,7 +7,8 @@
     "about": "Original Xbox emulator (Adreno fork)"
   },
   "categories": [
-    "Emulator"
+    "Emulator",
+    "* RJNY's Essentials"
   ],
   "overrideSource": "GitHub"
 }
