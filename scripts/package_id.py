@@ -364,7 +364,6 @@ def _find_zip_entry(cd: bytes, name: str) -> tuple[int, int, int]:
 
 
 def _central_directory_location(data: bytes) -> tuple[int, int]:
-    """(size, offset) of the ZIP central directory, read from the end-of-central-directory record."""
     eocd = data.rfind(ZIP_EOCD_SIG)
     if eocd < 0:
         raise ValueError("ZIP end-of-central-directory not found")
@@ -459,7 +458,7 @@ def _first_release_apk(releases: Any, forge: str) -> tuple[str, str] | None:
     for release in releases:
         if release.get("draft"):
             continue
-        picked = _pick_apk_asset(release.get("assets") or [])
+        picked = _pick_apk_asset([_normalize_asset(asset) for asset in release.get("assets") or []])
         if picked:
             return picked
     return None
@@ -470,22 +469,15 @@ def _latest_github_apk(owner: str, repo: str) -> tuple[str, str] | None:
     return _first_release_apk(fetch_json(url, headers=github_headers()).json(), "GitHub")
 
 
-def _with_gitea_download_urls(releases: Any) -> Any:
-    if not isinstance(releases, list):
-        return releases
-    return [
-        {**release, "assets": [_gitea_asset(asset) for asset in release.get("assets") or []]} for release in releases
-    ]
-
-
-def _gitea_asset(asset: dict[str, Any]) -> dict[str, str]:
+def _normalize_asset(asset: dict[str, Any]) -> dict[str, str]:
+    """Some Gitea versions name the download field browser_download."""
     download = asset.get("browser_download_url") or asset.get("browser_download") or ""
     return {"name": asset.get("name") or "", "browser_download_url": download}
 
 
 def _latest_gitea_apk(host: str, owner: str, repo: str) -> tuple[str, str] | None:
     releases = fetch_json(f"https://{host}/api/v1/repos/{owner}/{repo}/releases?limit=20").json()
-    return _first_release_apk(_with_gitea_download_urls(releases), "Gitea")
+    return _first_release_apk(releases, "Gitea")
 
 
 def resolve_package_id(url: str, source: str | None = None) -> PackageIdResult:

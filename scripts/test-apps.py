@@ -28,7 +28,7 @@ MAX_DISPLAYED_APK_URLS = 3
 MAX_DISPLAYED_APKS = 10
 DEFAULT_JOBS = 32
 
-REPO_STATUS_POOL = ThreadPoolExecutor(max_workers=DEFAULT_JOBS)
+repo_status_pool = ThreadPoolExecutor(max_workers=DEFAULT_JOBS)
 
 
 URL_IN_TEXT_RE = re.compile(
@@ -143,7 +143,7 @@ def _split_alphanumeric(s: str) -> list[str]:
 
 
 def _compare_alphanumeric(a: str, b: str) -> int:
-    """Match Obtainium compareAlphaNumeric (numeric runs compared as ints)."""
+    """Mirrors Obtainium compareAlphaNumeric for ASCII and BMP text (numeric runs compared as ints)."""
     a_parts = _split_alphanumeric(a)
     b_parts = _split_alphanumeric(b)
     for a_part, b_part in zip(a_parts, b_parts, strict=False):
@@ -201,18 +201,24 @@ def _apply_apk_filter(urls: list[str], settings: dict[str, Any]) -> list[str]:
 
 
 def _replace_match_groups(match: re.Match, group_string: str) -> str | None:
-    """Replicate Obtainium's replaceMatchGroupsInString behavior."""
-    if re.fullmatch(r"\d+", group_string):
+    """Replicate Obtainium's replaceMatchGroupsInString: $N is a group, and \\$N stays a literal $N."""
+    if re.fullmatch(r"[0-9]+", group_string):
         group_string = f"${group_string}"
-    tokens = list(re.finditer(r"\$(\d+)", group_string))
+    tokens = re.findall(r"\$[0-9]+", group_string)
     if not tokens:
         return None
     result = group_string
     for token in tokens:
-        group_num = int(token.group(1))
-        replacement = match.group(group_num) or ""
-        result = result.replace(token.group(0), replacement)
+        group = match.group(int(token[1:])) or ""
+        escaped = f"\\{token}"
+        result = result.replace(escaped, token) if escaped in result else result.replace(token, group)
     return result
+
+
+def _last_match(regex: str, text: str) -> re.Match | None:
+    """Obtainium versions from the last match, not the first."""
+    matches = list(re.finditer(regex, text))
+    return matches[-1] if matches else None
 
 
 def _extract_version(raw_version: str, settings: dict[str, Any]) -> tuple[str, str | None]:
@@ -221,9 +227,9 @@ def _extract_version(raw_version: str, settings: dict[str, Any]) -> tuple[str, s
     if not regex_str or not raw_version:
         return raw_version, None
     try:
-        match = re.search(regex_str, raw_version)
+        match = _last_match(regex_str, raw_version)
         if match:
-            group_to_use = settings.get("matchGroupToUse", "")
+            group_to_use = settings.get("matchGroupToUse", "").strip()
             if group_to_use:
                 version = _replace_match_groups(match, group_to_use)
                 if version:
@@ -369,11 +375,16 @@ def _fetch_repo_status(
 
 def _start_repo_status_check(
     api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
-) -> Future:
-    return REPO_STATUS_POOL.submit(_fetch_repo_status, api_url, owner, repo, headers, insecure)
+) -> Future[tuple[list[str], list[str]]]:
+    return repo_status_pool.submit(_fetch_repo_status, api_url, owner, repo, headers, insecure)
 
 
-def _apply_repo_status(result: "TestResult", repo_status: Future) -> None:
+def _size_repo_status_pool(workers: int) -> None:
+    global repo_status_pool
+    repo_status_pool = ThreadPoolExecutor(max_workers=workers)
+
+
+def _apply_repo_status(result: "TestResult", repo_status: Future[tuple[list[str], list[str]]]) -> None:
     warnings, repo_warnings = repo_status.result()
     result.warnings.extend(warnings)
     result.repo_warnings.extend(repo_warnings)
@@ -400,6 +411,7 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         result.error = f"GitHub API error: {e}"
         if "403" in str(e) or "rate" in str(e).lower():
             result.error += " (rate limited - set GITHUB_TOKEN env var)"
+        repo_status.cancel()
         return result
 
     remaining = response.headers.get("x-ratelimit-remaining", "")
@@ -461,6 +473,7 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         releases = fetch_json(api_url, allow_insecure=insecure).json()
     except Exception as e:
         result.error = f"Codeberg API error: {e}"
+        repo_status.cancel()
         return result
 
     _apply_repo_status(result, repo_status)
@@ -706,7 +719,7 @@ def main() -> int:
         "--jobs",
         type=int,
         default=DEFAULT_JOBS,
-        help=f"Number of parallel workers (default: {DEFAULT_JOBS}, use 1 for serial)",
+        help=f"Number of parallel workers (default: {DEFAULT_JOBS}, use 1 to test one app at a time)",
     )
     parser.add_argument(
         "--json",
@@ -720,6 +733,7 @@ def main() -> int:
     verbose = args.verbose
     show_apks = args.apks
     workers = max(args.jobs, 1)
+    _size_repo_status_pool(workers)
     json_output = args.json
 
     try:

@@ -277,25 +277,25 @@ def pair_moved_apps(
     added_left = list(added)
     removed_left = list(removed)
     moved: list[tuple[dict[str, Any], dict[str, Any]]] = []
-    while pair := _find_unique_match(added_left, removed_left):
-        old, new = pair
-        moved.append(pair)
-        added_left.remove(new)
-        removed_left.remove(old)
+    while new_pairs := _pair_one_round(added_left, removed_left):
+        moved.extend(new_pairs)
     return added_left, moved, removed_left
 
 
-def _find_unique_match(
+def _pair_one_round(
     added: list[dict[str, Any]], removed: list[dict[str, Any]]
-) -> tuple[dict[str, Any], dict[str, Any]] | None:
-    """Re-run after every pair: taking one pair out can make another id, URL, or name unique."""
+) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """One id, then URL, then name pass. Repeated because taking a pair out can make another match unique."""
+    moved = []
     for field in MOVED_APP_FIELDS:
-        for old in removed:
+        for old in list(removed):
             added_matches = [app for app in added if app.get(field) == old.get(field)]
             removed_count = sum(app.get(field) == old.get(field) for app in removed)
             if len(added_matches) == 1 and removed_count == 1:
-                return old, added_matches[0]
-    return None
+                moved.append((old, added_matches[0]))
+                added.remove(added_matches[0])
+                removed.remove(old)
+    return moved
 
 
 def make_app_table_row(app: dict[str, Any], change: str) -> str:

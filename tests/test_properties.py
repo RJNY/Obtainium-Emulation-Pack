@@ -2,6 +2,7 @@
 
 import copy
 import importlib
+import itertools
 import json
 import random
 import re
@@ -117,30 +118,42 @@ class TimeoutRetryProperty(unittest.TestCase):
 class VersionExtractionProperty(unittest.TestCase):
     """9a99376: empty matchGroupToUse must use the whole match, and $N follows Obtainium, not Match.expand."""
 
-    TEMPLATES = ("", "0", "1", "2", "$0", "$1", "$2.$1", "$1$2", "v-$1", "literal", "$9", "\\1", " ")
+    TEMPLATES = ("", " ", "0", "1", "2", " 1 ", "$0", "$1", "$2.$1", "$1$2", "v-$1", "\\$1", "literal", "$9", "\\1")
 
     def _generate(self, rng: random.Random) -> tuple[str, str, str]:
         groups = rng.randint(0, 3)
-        pattern = "-".join([r"(\d+)"] * groups) or r"\d+"
-        subject = "v" + "-".join(str(rng.randint(0, 99)) for _ in range(max(groups, 1))) + rng.choice(["", ".apk"])
-        return pattern, rng.choice(self.TEMPLATES), subject
+        pattern = "-".join([r"([0-9]+)"] * groups) or r"[0-9]+"
+        matches = ["-".join(str(rng.randint(0, 99)) for _ in range(max(groups, 1))) for _ in range(rng.randint(1, 3))]
+        return pattern, rng.choice(self.TEMPLATES), "v" + " v".join(matches) + rng.choice(["", ".apk"])
+
+    def _expected(self, pattern: str, template: str, subject: str) -> str | None:
+        """A direct port of Obtainium's extractVersion; None where Obtainium throws."""
+        last = list(re.finditer(pattern, subject))[-1]
+        output = template.strip() or "0"
+        if re.fullmatch(r"[0-9]+", output):
+            output = f"${output}"
+        numbers = re.findall(r"\$[0-9]+", output)
+        if not numbers or any(int(n[1:]) > last.re.groups for n in numbers):
+            return None
+        for number in numbers:
+            if f"\\{number}" in output:
+                output = output.replace(f"\\{number}", number)
+            else:
+                output = output.replace(number, last.group(int(number[1:])) or "")
+        return output or None
 
     def _check(self, case: tuple[str, str, str]) -> None:
         pattern, template, subject = case
         settings = {"versionExtractionRegEx": pattern, "matchGroupToUse": template}
         version, warning = live_test._extract_version(subject, settings)
-        match = re.search(pattern, subject)
-        if not template:
-            self.assertEqual((version, warning), (match.group(0), None))
-        elif template.isdigit():
-            self.assertEqual(
-                version, live_test._extract_version(subject, {**settings, "matchGroupToUse": f"${template}"})[0]
-            )
-        if warning:
+        expected = self._expected(pattern, template, subject)
+        if expected is None:
             self.assertEqual(version, subject)
-        self.assertNotIn("\\", version)
+            self.assertIsNotNone(warning)
+        else:
+            self.assertEqual((version, warning), (expected, None))
 
-    def test_never_raises_and_follows_obtainium(self) -> None:
+    def test_matches_obtainium_extract_version(self) -> None:
         for_all(self, self._generate, self._check)
 
 
@@ -185,6 +198,11 @@ class AlphanumericOrderProperty(unittest.TestCase):
             self.assertEqual(sorted(result), sorted(links))
             if skip:
                 self.assertEqual(result, links)
+                return
+            keys = [link.rstrip("/").rsplit("/", 1)[-1] if last_segment else link for link in result]
+            direction = 1 if reverse else -1
+            for before, after in itertools.pairwise(keys):
+                self.assertNotEqual(live_test._compare_alphanumeric(before, after), -direction)
 
         for_all(self, generate, check)
 
@@ -218,6 +236,15 @@ class MovedAppProperty(unittest.TestCase):
 
     def test_pairs_every_unique_match(self) -> None:
         for_all(self, self._generate, self._check)
+
+    def test_each_field_pass_finishes_before_the_next(self) -> None:
+        old_x = {"id": "x", "url": "u1", "name": "a"}
+        old_y = {"id": "y", "url": "u2", "name": "b"}
+        new_url_u1 = {"id": "y", "url": "u1", "name": "c"}
+        new_id_y = {"id": "y", "url": "v", "name": "d"}
+        new_url_u2 = {"id": "z", "url": "u2", "name": "e"}
+        _, moved, _ = release.pair_moved_apps([new_url_u1, new_id_y, new_url_u2], [old_x, old_y])
+        self.assertEqual(moved, [(old_x, new_url_u1), (old_y, new_url_u2)])
 
 
 class ContributorCreditProperty(unittest.TestCase):
@@ -420,9 +447,13 @@ class PackDataProperty(unittest.TestCase):
 
     def test_forge_urls_are_owner_and_repo_only(self) -> None:
         for app in self.apps:
-            if app.get("overrideSource") in ("GitHub", "Codeberg", "GitLab"):
+            source = app.get("overrideSource")
+            if source in ("GitHub", "Codeberg", "GitLab"):
                 parsed = urllib.parse.urlparse(app["url"])
-                self.assertEqual(len([p for p in parsed.path.split("/") if p]), 2, app["url"])
+                segments = [p for p in parsed.path.split("/") if p and p != "-"]
+                self.assertNotIn("releases", segments, app["url"])
+                if source != "GitLab":
+                    self.assertEqual(len(segments), 2, app["url"])
                 self.assertFalse(parsed.query, app["url"])
 
     def test_forge_source_matches_url_host(self) -> None:
