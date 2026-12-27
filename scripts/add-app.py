@@ -5,11 +5,16 @@ import json
 import sys
 
 from constants import CATEGORIES
+from http_client import fetch_json, github_headers
 from pack import PackError, app_path, load_apps, normalize_app, repo_relative, write_app
 from package_id import format_detection_message, resolve_package_id
 from utils import detect_source_from_url, get_display_name, load_dotenv, parse_owner_repo
 
 REPO_SOURCES = {"GitHub", "GitLab", "Codeberg"}
+REPO_API_URLS = {
+    "GitHub": "https://api.github.com/repos",
+    "Codeberg": "https://codeberg.org/api/v1/repos",
+}
 
 
 def _guess_author_and_name(url: str, source: str) -> tuple[str, str]:
@@ -20,6 +25,19 @@ def _guess_author_and_name(url: str, source: str) -> tuple[str, str]:
     except ValueError:
         return "", ""
     return owner, repo.replace("-", " ").replace("_", " ").title().strip()
+
+
+def _repo_description(url: str, source: str) -> str:
+    """The repo's own one-line description, or "" when it has none or can't be read."""
+    if source not in REPO_API_URLS:
+        return ""
+    headers = github_headers() if source == "GitHub" else None
+    try:
+        owner, repo, _ = parse_owner_repo(url)
+        info = fetch_json(f"{REPO_API_URLS[source]}/{owner}/{repo}", headers=headers).json()
+    except (OSError, ValueError):
+        return ""
+    return " ".join((info.get("description") or "").split())
 
 
 def prompt(message: str, default: str = "") -> str:
@@ -149,6 +167,14 @@ def _prompt_package_id(url: str, source: str, existing_apps: list[dict]) -> str 
     return app_id
 
 
+def _prompt_description(url: str, source: str) -> str:
+    print("\nDescribe the app in a few words to a sentence (shown in both Obtainium & README).")
+    suggestion = _repo_description(url, source)
+    if suggestion:
+        print("  Found the repo's own description. Press Enter to use it, or type a shorter one.")
+    return prompt("Description", suggestion)
+
+
 def _prompt_category() -> str:
     category = select_menu("Select category:", CATEGORIES)
     print(f"  Selected: {category}")
@@ -168,6 +194,7 @@ def generate_app_entry(
     allow_id_change: bool = False,
     app_name_override: str | None = None,
     url_override: str | None = None,
+    description: str = "",
 ) -> dict:
     settings: dict[str, object] = {}
     if "Track Only" in categories:
@@ -178,6 +205,8 @@ def generate_app_entry(
         settings["verifyLatestTag"] = True
     if app_name_override:
         settings["appName"] = app_name_override
+    if description:
+        settings["about"] = description
 
     app = {
         "id": app_id,
@@ -243,6 +272,7 @@ def main() -> int:
         print("Cancelled.")
         return 1
 
+    description = _prompt_description(url, source)
     category = _prompt_category()
 
     readme_only = not prompt_yes_no("Include in the pack?", not _names_using_id(existing_apps, app_id))
@@ -272,6 +302,7 @@ def main() -> int:
         allow_id_change=allow_id_change,
         app_name_override=app_name_override,
         url_override=url_override or None,
+        description=description,
     )
 
     print("\n" + "=" * 50)
