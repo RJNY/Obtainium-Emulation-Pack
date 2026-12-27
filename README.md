@@ -39,7 +39,7 @@ Obtainium will now track and update all included apps.
 
 ### Emulator
 
-| &nbsp;⭐&nbsp; | Get | App | Description |
+| &#8199;&#8199;&#8199; | Get | App | Description |
 |:--:|:---:|-----|-------------|
 |  | [![Add to Obtainium][get]][aps3e] | [aPS3e](https://github.com/aenu1/aps3e) | PlayStation 3 emulator |
 | ![RJNY's Essentials][star] | [![Add to Obtainium][get]][armsx1] | [ARMSX1](https://github.com/ARMSX2/ARMSX1) | PlayStation 1 emulator |
@@ -88,7 +88,7 @@ Obtainium will now track and update all included apps.
 
 ### Frontend
 
-| &nbsp;⭐&nbsp; | Get | App | Description |
+| &#8199;&#8199;&#8199; | Get | App | Description |
 |:--:|:---:|-----|-------------|
 |  | [![Add to Obtainium][get]][argosy] | [Argosy](https://github.com/rommapp/argosy-launcher) | ROM manager frontend for RomM |
 |  | [![Add to Obtainium][get]][cannoli] | [Cannoli](https://github.com/CannoliHQ/cannoli) | Retro frontend with built-in cores |
@@ -105,14 +105,14 @@ Obtainium will now track and update all included apps.
 
 ### Launchers
 
-| &nbsp;⭐&nbsp; | Get | App | Description |
+| &#8199;&#8199;&#8199; | Get | App | Description |
 |:--:|:---:|-----|-------------|
 |  | [![Add to Obtainium][get]][pokedaisy] | [PokeDaisy](https://pokedaisy.com) | Multi-system emulator with a live Pokémon companion |
 | ![RJNY's Essentials][star] | [![Add to Obtainium][get]][quiver-launcher] | [Quiver Launcher](https://github.com/QuiverLauncher/quiver-launcher) | Android Recomp/Decomp collection |
 
 ### PC Emulation
 
-| &nbsp;⭐&nbsp; | Get | App | Description |
+| &#8199;&#8199;&#8199; | Get | App | Description |
 |:--:|:---:|-----|-------------|
 | ![RJNY's Essentials][star] | [![Add to Obtainium][get]][droiddeck] | [Droiddeck](https://github.com/Droid-Deck/DroidDeck) | Steam client with Proton |
 |  | [![Add to Obtainium][get]][gamehub-lite] | [GameHub Lite](https://github.com/Producdevity/gamehub-lite) | Windows game launcher |
@@ -126,7 +126,7 @@ Obtainium will now track and update all included apps.
 
 ### Streaming
 
-| &nbsp;⭐&nbsp; | Get | App | Description |
+| &#8199;&#8199;&#8199; | Get | App | Description |
 |:--:|:---:|-----|-------------|
 | ![RJNY's Essentials][star] | [![Add to Obtainium][get]][artemis] | [Artemis](https://github.com/ClassicOldSong/moonlight-android) | Game streaming client (Moonlight fork) |
 |  | [![Add to Obtainium][get]][moonlight] | [Moonlight](https://github.com/moonlight-stream/moonlight-android) | Game streaming client for NVIDIA GameStream and Sunshine |
@@ -135,7 +135,7 @@ Obtainium will now track and update all included apps.
 
 ### Track Only
 
-| &nbsp;⭐&nbsp; | Get | App | Description |
+| &#8199;&#8199;&#8199; | Get | App | Description |
 |:--:|:---:|-----|-------------|
 |  | [![Add to Obtainium][get]][adreno-tools-drivers] | [Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers) | Adreno GPU driver packages |
 |  | [![Add to Obtainium][get]][es-de-custom-systems] | [ES-DE Custom Systems](https://github.com/GlazedBelmont/es-de-android-custom-systems) | Custom system definitions for ES-DE |
@@ -146,7 +146,7 @@ Obtainium will now track and update all included apps.
 
 ### Utilities
 
-| &nbsp;⭐&nbsp; | Get | App | Description |
+| &#8199;&#8199;&#8199; | Get | App | Description |
 |:--:|:---:|-----|-------------|
 |  | [![Add to Obtainium][get]][bifrost] | [Bifrost](https://github.com/Pollux-MoonBench/Bifrost) | LED controller for the AYN Thor |
 |  | [![Add to Obtainium][get]][chdroid] | [CHDroid](https://github.com/Ottavio97/CHDroid) | CHD file converter |
