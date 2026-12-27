@@ -7,7 +7,7 @@
     "about": "Runs 32-bit ARMv7 Android apps on 64-bit-only devices without a 32-bit ABI. No root; A32 native code is translated to ARM64 by a JIT on Dynarmic."
   },
   "categories": [
-    "Emulator"
+    "Utilities"
   ],
   "overrideSource": "GitHub"
 }
