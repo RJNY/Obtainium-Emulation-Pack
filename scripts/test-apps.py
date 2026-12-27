@@ -118,14 +118,19 @@ def _filter_links_by_extension(links: list[str]) -> list[str]:
     return [link for link in links if link.lower().endswith(APK_EXTENSIONS)]
 
 
+def _is_ascii_digit(s: str) -> bool:
+    """Obtainium's _isDigit: only 0-9 count, so a superscript or Arabic digit sorts as text."""
+    return "0" <= s[:1] <= "9"
+
+
 def _split_alphanumeric(s: str) -> list[str]:
     if not s:
         return []
     parts: list[str] = []
     buf = [s[0]]
-    is_numeric = s[0].isdigit()
+    is_numeric = _is_ascii_digit(s[0])
     for ch in s[1:]:
-        current_is_numeric = ch.isdigit()
+        current_is_numeric = _is_ascii_digit(ch)
         if current_is_numeric == is_numeric:
             buf.append(ch)
         else:
@@ -141,8 +146,8 @@ def _compare_alphanumeric(a: str, b: str) -> int:
     a_parts = _split_alphanumeric(a)
     b_parts = _split_alphanumeric(b)
     for a_part, b_part in zip(a_parts, b_parts, strict=False):
-        a_is_number = a_part.isdigit()
-        b_is_number = b_part.isdigit()
+        a_is_number = _is_ascii_digit(a_part)
+        b_is_number = _is_ascii_digit(b_part)
         if a_is_number and b_is_number:
             cmp = (int(a_part) > int(b_part)) - (int(a_part) < int(b_part))
             if cmp:
@@ -226,6 +231,8 @@ def _extract_version(raw_version: str, settings: dict[str, Any]) -> tuple[str, s
             return match.group(0), None
     except re.error as e:
         return raw_version, f"versionExtractionRegEx error: {e}"
+    except IndexError:
+        return raw_version, "matchGroupToUse names a group versionExtractionRegEx does not have"
     return raw_version, None
 
 

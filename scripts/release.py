@@ -44,6 +44,7 @@ RELEASE_WORKFLOW_URL = f"{REPO_URL}/actions/workflows/release.yml"
 RELEASE_BRANCH = "main"
 README_WORKFLOW = "readme.yml"
 
+MOVED_APP_FIELDS = ("id", "url", "name")
 SEMVER_PATTERN = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 
 
@@ -276,16 +277,25 @@ def pair_moved_apps(
     added_left = list(added)
     removed_left = list(removed)
     moved: list[tuple[dict[str, Any], dict[str, Any]]] = []
-    for field in ("id", "url", "name"):
-        for old in list(removed_left):
-            added_matches = [app for app in added_left if app.get(field) == old.get(field)]
-            removed_matches = [app for app in removed_left if app.get(field) == old.get(field)]
-            if len(added_matches) != 1 or len(removed_matches) != 1:
-                continue
-            moved.append((old, added_matches[0]))
-            added_left.remove(added_matches[0])
-            removed_left.remove(old)
+    while pair := _find_unique_match(added_left, removed_left):
+        old, new = pair
+        moved.append(pair)
+        added_left.remove(new)
+        removed_left.remove(old)
     return added_left, moved, removed_left
+
+
+def _find_unique_match(
+    added: list[dict[str, Any]], removed: list[dict[str, Any]]
+) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Re-run after every pair: taking one pair out can make another id, URL, or name unique."""
+    for field in MOVED_APP_FIELDS:
+        for old in removed:
+            added_matches = [app for app in added if app.get(field) == old.get(field)]
+            removed_count = sum(app.get(field) == old.get(field) for app in removed)
+            if len(added_matches) == 1 and removed_count == 1:
+                return old, added_matches[0]
+    return None
 
 
 def make_app_table_row(app: dict[str, Any], change: str) -> str:
