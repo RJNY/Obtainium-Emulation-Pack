@@ -49,8 +49,10 @@ class CategoryTablesTest(unittest.TestCase):
         section = self._section("Utilities")
         self.assertLess(section.index("[beta]("), section.index("[Zeta]("))
 
-    def test_header_has_star_get_app_description(self) -> None:
-        self.assertIn("| &nbsp;⭐&nbsp; | Get | App | Description |\n|:--:|:---:|-----|-------------|\n", self.tables)
+    def test_header_has_blank_get_app_description(self) -> None:
+        self.assertIn(
+            "| &#8199;&#8199;&#8199; | Get | App | Description |\n|:--:|:---:|-----|-------------|\n", self.tables
+        )
 
     def test_picks_are_starred(self) -> None:
         self.assertTrue(
@@ -77,7 +79,7 @@ class CategoryTablesTest(unittest.TestCase):
             f"\n{STAR} = RJNY's Essentials: The apps every device should have.\n",
             self.tables,
         )
-        self.assertNotIn("⭐", self.tables.split("\n### ")[0])
+        self.assertNotIn("⭐", self.tables)
 
     def test_name_override_is_shown(self) -> None:
         tables = readme.generate_category_tables([make_app(meta={"nameOverride": "Shown Name"})], PAGES)
