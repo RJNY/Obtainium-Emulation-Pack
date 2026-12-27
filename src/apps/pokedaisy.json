@@ -1,0 +1,20 @@
+{
+  "id": "com.pokedaisy.app",
+  "url": "https://pokedaisy.com/releases/latest",
+  "author": "Lidor Itzhari",
+  "name": "PokeDaisy",
+  "additionalSettings": {
+    "customLinkFilterRegex": "PokeDaisy-[0-9.]+\\.apk$",
+    "versionExtractionRegEx": "PokeDaisy-([0-9.]+)\\.apk",
+    "matchGroupToUse": "$1",
+    "appName": "PokeDaisy",
+    "about": "Multi-system emulator with a live Pokémon companion"
+  },
+  "categories": [
+    "Launchers"
+  ],
+  "overrideSource": "HTML",
+  "meta": {
+    "urlOverride": "https://pokedaisy.com"
+  }
+}

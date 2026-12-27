@@ -1,0 +1,16 @@
+{
+  "id": "org.vita3k.emulator",
+  "url": "https://github.com/nckstwrt/Vita3K-Plus",
+  "author": "nckstwrt",
+  "name": "Vita3K Plus",
+  "additionalSettings": {
+    "about": "PlayStation Vita emulator (compatibility fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}

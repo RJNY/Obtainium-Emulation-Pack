@@ -18,7 +18,7 @@ ignore = [
 ]
 
 [lint.isort]
-known-first-party = ["constants", "utils", "help_formatter"]
+known-first-party = ["constants", "help_formatter", "http_client", "pack", "package_id", "tests", "utils"]
 
 [format]
 quote-style = "double"

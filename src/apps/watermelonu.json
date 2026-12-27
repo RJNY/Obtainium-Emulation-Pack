@@ -1,0 +1,15 @@
+{
+  "id": "info.cemu.cemu.watermelonu",
+  "url": "https://github.com/SapphireRhodonite/Cemu",
+  "author": "SapphireRhodonite",
+  "name": "WatermelonU",
+  "additionalSettings": {
+    "apkFilterRegEx": "WatermelonU",
+    "about": "Wii U emulator (dual-screen Cemu fork, formerly Cemu DS)"
+  },
+  "categories": [
+    "Emulator",
+    "* RJNY's Essentials"
+  ],
+  "overrideSource": "GitHub"
+}

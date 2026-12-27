@@ -1,0 +1,16 @@
+{
+  "id": "org.retroshelf.app",
+  "url": "https://github.com/retroshelf-org/android",
+  "author": "retroshelf-org",
+  "name": "retroshelf",
+  "additionalSettings": {
+    "about": "Emulator play-session tracker"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://www.retroshelf.org"
+  }
+}

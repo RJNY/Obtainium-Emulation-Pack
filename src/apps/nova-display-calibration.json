@@ -1,0 +1,13 @@
+{
+  "id": "local.nova.diagnostic",
+  "url": "https://github.com/pippopapera/nova-display-calibration",
+  "author": "pippopapera",
+  "name": "Nova Display Calibration",
+  "additionalSettings": {
+    "about": "Display calibration for Retroid Pocket Nova"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "dev.lemon.lemon_emulator",
+  "url": "https://github.com/Ghael-V/Lemon-Project",
+  "author": "Ghael-V",
+  "name": "Lemon",
+  "additionalSettings": {
+    "apkFilterRegEx": "standard\\.apk$",
+    "about": "Nintendo Switch emulator for Adreno GPUs"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

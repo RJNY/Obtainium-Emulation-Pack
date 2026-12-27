@@ -1,0 +1,13 @@
+{
+  "id": "net.rpcsx",
+  "url": "https://github.com/RPCSX/rpcsx-ui-android",
+  "author": "RPCSX",
+  "name": "RPCSX",
+  "additionalSettings": {
+    "about": "PlayStation 4 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

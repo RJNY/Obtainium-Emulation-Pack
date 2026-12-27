@@ -1,0 +1,13 @@
+{
+  "id": "com.ruby.wavelauncher",
+  "url": "https://github.com/WaveLauncher/WaveLauncher",
+  "author": "Ruby",
+  "name": "Wave Launcher",
+  "additionalSettings": {
+    "about": "XMB-style frontend for games, media and trophies"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}

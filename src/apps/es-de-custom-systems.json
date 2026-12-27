@@ -1,0 +1,16 @@
+{
+  "id": "767644078",
+  "url": "https://github.com/GlazedBelmont/es-de-android-custom-systems",
+  "author": "GlazedBelmont",
+  "name": "ES-DE Custom Systems",
+  "additionalSettings": {
+    "trackOnly": true,
+    "autoApkFilterByArch": false,
+    "appName": "ES-DE Custom Systems",
+    "about": "Custom system definitions for ES-DE"
+  },
+  "categories": [
+    "Track Only"
+  ],
+  "overrideSource": "GitHub"
+}

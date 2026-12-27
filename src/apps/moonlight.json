@@ -1,0 +1,13 @@
+{
+  "id": "com.limelight",
+  "url": "https://github.com/moonlight-stream/moonlight-android",
+  "author": "moonlight-stream",
+  "name": "Moonlight",
+  "additionalSettings": {
+    "about": "Game streaming client for NVIDIA GameStream and Sunshine"
+  },
+  "categories": [
+    "Streaming"
+  ],
+  "overrideSource": "GitHub"
+}

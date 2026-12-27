@@ -1,0 +1,13 @@
+{
+  "id": "de.langerhans.odintools",
+  "url": "https://github.com/langerhans/OdinTools",
+  "author": "langerhans",
+  "name": "OdinTools",
+  "additionalSettings": {
+    "about": "AYN Odin handheld system tweaks"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}

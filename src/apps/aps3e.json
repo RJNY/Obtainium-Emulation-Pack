@@ -1,0 +1,13 @@
+{
+  "id": "aenu.aps3e",
+  "url": "https://github.com/aenu1/aps3e",
+  "author": "aenu1",
+  "name": "aPS3e",
+  "additionalSettings": {
+    "about": "PlayStation 3 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

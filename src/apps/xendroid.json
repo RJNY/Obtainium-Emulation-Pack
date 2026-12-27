@@ -1,0 +1,13 @@
+{
+  "id": "xendroid.compose",
+  "url": "https://github.com/rfandango/XenDroid",
+  "author": "rfandango",
+  "name": "Xendroid",
+  "additionalSettings": {
+    "about": "Xbox 360 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

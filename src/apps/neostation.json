@@ -1,0 +1,20 @@
+{
+  "id": "com.neogamelab.neostation",
+  "url": "https://github.com/misobadev/neostation-frontend",
+  "author": "misoba",
+  "name": "NeoStation",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "verifyLatestTag": true,
+    "about": "Multi-platform emulation frontend"
+  },
+  "categories": [
+    "Frontend",
+    "* RJNY's Essentials"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://neostation.dev"
+  }
+}

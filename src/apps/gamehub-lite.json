@@ -1,0 +1,19 @@
+{
+  "id": "gamehub.lite",
+  "url": "https://github.com/Producdevity/gamehub-lite",
+  "author": "Producdevity",
+  "name": "GameHub Lite",
+  "preferredApkIndex": 4,
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "versionExtractionRegEx": "v?(.+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "about": "Windows game launcher"
+  },
+  "categories": [
+    "PC Emulation"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "me.magnum.melonds.nightly",
+  "url": "https://github.com/rafaelvcaetano/melonDS-android",
+  "author": "rafaelvcaetano",
+  "name": "MelonDS Nightly",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "fallbackToOlderReleases": false,
+    "useLatestAssetDateAsReleaseDate": true,
+    "versionDetection": false,
+    "releaseDateAsVersion": true,
+    "apkFilterRegEx": ".*nightly.*",
+    "appName": "MelonDS (nightly)",
+    "about": "Nintendo DS emulator (nightly builds)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

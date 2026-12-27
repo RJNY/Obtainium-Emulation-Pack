@@ -1,0 +1,18 @@
+{
+  "id": "com.iisulauncher",
+  "url": "https://github.com/iisu-network/iiSU",
+  "author": "iisu-network",
+  "name": "iiSU",
+  "additionalSettings": {
+    "useVersionCodeAsOSVersion": true,
+    "appName": "iiSU",
+    "about": "Visuals-first emulation frontend"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://iisu.network"
+  }
+}

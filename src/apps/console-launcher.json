@@ -1,0 +1,14 @@
+{
+  "id": "com.k2.consolelauncher",
+  "url": "https://github.com/likeich/console-launcher",
+  "author": "likeich",
+  "name": "Console Launcher",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "about": "Console-style launcher and frontend"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}

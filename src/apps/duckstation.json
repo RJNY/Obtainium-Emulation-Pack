@@ -1,0 +1,19 @@
+{
+  "id": "com.github.stenzek.duckstation",
+  "url": "https://duckstation-mirror.rmacias.workers.dev",
+  "author": "duckstation-mirror.rmacias.workers.dev",
+  "name": "DuckStation",
+  "additionalSettings": {
+    "versionExtractWholePage": true,
+    "versionExtractionRegEx": "Version:.*?>([\\d][\\w.-]+)",
+    "matchGroupToUse": "$1",
+    "versionDetection": false,
+    "appName": "Duckstation ",
+    "appAuthor": "stenzek ",
+    "about": "PlayStation 1 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "HTML"
+}

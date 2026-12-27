@@ -1,0 +1,15 @@
+{
+  "id": "476086958",
+  "url": "https://github.com/StevenMXZ/Adreno-Tools-Drivers",
+  "author": "StevenMXZ",
+  "name": "Adreno-Tools-Drivers",
+  "additionalSettings": {
+    "trackOnly": true,
+    "appName": "Adreno Tools Drivers",
+    "about": "Adreno GPU driver packages"
+  },
+  "categories": [
+    "Track Only"
+  ],
+  "overrideSource": "GitHub"
+}

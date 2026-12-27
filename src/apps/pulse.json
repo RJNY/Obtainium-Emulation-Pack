@@ -1,0 +1,14 @@
+{
+  "id": "com.kei.pulse",
+  "url": "https://github.com/keiretrogaming/pulse",
+  "author": "keiretrogaming",
+  "name": "Pulse",
+  "additionalSettings": {
+    "about": "Performance tuner with frame-rate targeting"
+  },
+  "categories": [
+    "Utilities",
+    "* RJNY's Essentials"
+  ],
+  "overrideSource": "GitHub"
+}

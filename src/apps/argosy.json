@@ -1,0 +1,14 @@
+{
+  "id": "com.nendo.argosy",
+  "url": "https://github.com/rommapp/argosy-launcher",
+  "author": "rommapp",
+  "name": "Argosy",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "about": "ROM manager frontend for RomM"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}

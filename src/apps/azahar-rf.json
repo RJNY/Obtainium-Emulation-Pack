@@ -1,0 +1,13 @@
+{
+  "id": "io.github.rfandango.azahar",
+  "url": "https://github.com/rfandango/azahar-rf",
+  "author": "rfandango",
+  "name": "Azahar RF",
+  "additionalSettings": {
+    "about": "Experimental Nintendo 3DS emulator for Adreno GPUs (Azahar fork)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

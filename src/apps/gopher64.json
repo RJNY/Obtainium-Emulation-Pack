@@ -1,0 +1,13 @@
+{
+  "id": "io.github.gopher64.gopher64",
+  "url": "https://github.com/gopher64/gopher64",
+  "author": "gopher64",
+  "name": "Gopher64",
+  "additionalSettings": {
+    "about": "Nintendo 64 emulator"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}

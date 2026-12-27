@@ -1,0 +1,59 @@
+name: Regenerate README
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "src/apps/**"
+      - "pages/**"
+      - "scripts/**"
+      - ".github/workflows/readme.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regenerate-readme
+  cancel-in-progress: false
+
+jobs:
+  readme:
+    name: Regenerate README
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Commit regenerated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            python scripts/generate-readme.py --output README.md
+
+            if [ -z "$(git status --porcelain -- README.md)" ]; then
+              echo "README.md is already up to date."
+              exit 0
+            fi
+
+            git add README.md
+            git commit -m "auto(bot): regenerate README"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected (main moved). Retrying from the new main..."
+          done
+
+          echo "Could not push the regenerated README after 3 attempts."
+          exit 1

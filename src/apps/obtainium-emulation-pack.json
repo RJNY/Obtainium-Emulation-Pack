@@ -1,0 +1,15 @@
+{
+  "id": "904332840",
+  "url": "https://github.com/RJNY/Obtainium-Emulation-Pack",
+  "author": "RJNY",
+  "name": "Obtainium Emulation Pack",
+  "additionalSettings": {
+    "trackOnly": true,
+    "appName": "Obtainium Emulation Pack",
+    "about": "Curated emulator and handheld app configs"
+  },
+  "categories": [
+    "Track Only"
+  ],
+  "overrideSource": "GitHub"
+}

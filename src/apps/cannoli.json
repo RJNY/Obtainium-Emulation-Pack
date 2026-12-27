@@ -1,0 +1,14 @@
+{
+  "id": "dev.cannoli.scorza",
+  "url": "https://github.com/CannoliHQ/cannoli",
+  "author": "CannoliHQ",
+  "name": "Cannoli",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "about": "Retro frontend with built-in cores"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "xyz.aethersx2.tturnip",
+  "url": "https://github.com/nckstwrt/NetherSX2-Turnip",
+  "author": "nckstwrt",
+  "name": "NetherSX2-Turnip",
+  "preferredApkIndex": 1,
+  "additionalSettings": {
+    "about": "PlayStation 2 emulator (Turnip driver build)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}
