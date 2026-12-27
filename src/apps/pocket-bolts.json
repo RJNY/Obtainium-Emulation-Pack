@@ -9,8 +9,5 @@
   "categories": [
     "Utilities"
   ],
-  "overrideSource": "GitHub",
-  "meta": {
-    "excludeFromExport": true
-  }
+  "overrideSource": "GitHub"
 }

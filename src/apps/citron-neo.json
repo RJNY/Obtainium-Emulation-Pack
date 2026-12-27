@@ -11,8 +11,5 @@
   "categories": [
     "Emulator"
   ],
-  "overrideSource": "Codeberg",
-  "meta": {
-    "nameOverride": "Citron Neo"
-  }
+  "overrideSource": "Codeberg"
 }

@@ -19,8 +19,6 @@
   "allowIdChange": true,
   "overrideSource": "HTML",
   "meta": {
-    "nameOverride": "Eden (Nightly)",
-    "urlOverride": "https://eden-emu.dev",
-    "excludeFromExport": true
+    "urlOverride": "https://eden-emu.dev"
   }
 }

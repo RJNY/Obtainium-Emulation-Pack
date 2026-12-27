@@ -18,7 +18,6 @@
   "allowIdChange": true,
   "overrideSource": "GitHub",
   "meta": {
-    "nameOverride": "GameHub Lite (pre-release)",
     "excludeFromExport": true
   }
 }

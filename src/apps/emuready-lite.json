@@ -9,8 +9,5 @@
   "categories": [
     "Utilities"
   ],
-  "overrideSource": "GitHub",
-  "meta": {
-    "nameOverride": "EmuReady Lite"
-  }
+  "overrideSource": "GitHub"
 }

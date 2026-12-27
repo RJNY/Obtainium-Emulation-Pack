@@ -10,8 +10,5 @@
   "categories": [
     "PC Emulation"
   ],
-  "overrideSource": "GitHub",
-  "meta": {
-    "excludeFromExport": true
-  }
+  "overrideSource": "GitHub"
 }

@@ -35,7 +35,6 @@
   ],
   "overrideSource": "HTML",
   "meta": {
-    "nameOverride": "RetroArch (AArch64)",
     "urlOverride": "https://www.retroarch.com"
   }
 }

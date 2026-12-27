@@ -20,7 +20,6 @@
   "allowIdChange": true,
   "overrideSource": "HTML",
   "meta": {
-    "nameOverride": "Eden",
     "urlOverride": "https://eden-emu.dev"
   }
 }

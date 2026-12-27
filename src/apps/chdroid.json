@@ -10,8 +10,5 @@
   "categories": [
     "Utilities"
   ],
-  "overrideSource": "GitHub",
-  "meta": {
-    "nameOverride": "CHDroid"
-  }
+  "overrideSource": "GitHub"
 }

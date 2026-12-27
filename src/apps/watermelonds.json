@@ -15,8 +15,5 @@
     "* RJNY's Essentials"
   ],
   "allowIdChange": true,
-  "overrideSource": "GitHub",
-  "meta": {
-    "nameOverride": "WatermelonDS"
-  }
+  "overrideSource": "GitHub"
 }
