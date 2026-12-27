@@ -1,0 +1,16 @@
+{
+  "id": "fi.voima.thor",
+  "url": "https://github.com/azijnwater/Voimathor",
+  "author": "azijnwater",
+  "name": "Voimathor",
+  "additionalSettings": {
+    "about": "Bottom panel, power, fan and sleep for the AYN Thor"
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "excludeFromExport": true
+  }
+}
