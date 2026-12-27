@@ -68,10 +68,6 @@ def should_include_app(app: dict[str, Any]) -> bool:
     return not app.get("meta", {}).get("excludeFromExport", False)
 
 
-def in_pack_marker(app: dict[str, Any]) -> str:
-    return "✅" if should_include_app(app) else "-"
-
-
 def get_display_name(app: dict[str, Any]) -> str:
     return app.get("meta", {}).get("nameOverride") or app.get("name", "")
 

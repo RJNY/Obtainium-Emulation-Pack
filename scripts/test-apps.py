@@ -11,6 +11,7 @@ import re
 import sys
 import time
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
 from functools import cmp_to_key
 from html.parser import HTMLParser
 from typing import Any
@@ -260,42 +261,24 @@ def _finalize_success(
     result.preferred_apk_index = app.get("preferredApkIndex", 0)
 
 
+@dataclass
 class TestResult:
-    def __init__(self, app_name: str, app_id: str, source: str, url: str):
-        self.app_name = app_name
-        self.app_id = app_id
-        self.source = source
-        self.url = url
-        self.passed = False
-        self.version: str | None = None
-        self.apk_count = 0
-        self.apk_urls: list[str] = []
-        self.preferred_apk_index = 0
-        self.error: str | None = None
-        self.warnings: list[str] = []
-        self.repo_warnings: list[str] = []
-        self.duration_ms = 0
+    app_name: str
+    app_id: str
+    source: str
+    url: str
+    passed: bool = False
+    version: str | None = None
+    apk_count: int = 0
+    apk_urls: list[str] = field(default_factory=list)
+    preferred_apk_index: int = 0
+    error: str | None = None
+    warnings: list[str] = field(default_factory=list)
+    repo_warnings: list[str] = field(default_factory=list)
+    duration_ms: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "app_name": self.app_name,
-            "app_id": self.app_id,
-            "source": self.source,
-            "url": self.url,
-            "passed": self.passed,
-            "version": self.version,
-            "apk_count": self.apk_count,
-            "apk_urls": self.apk_urls,
-            "preferred_apk_index": self.preferred_apk_index,
-            "error": self.error,
-            "warnings": self.warnings,
-            "repo_warnings": self.repo_warnings,
-            "duration_ms": self.duration_ms,
-        }
-
-    def __repr__(self) -> str:
-        status = "PASS" if self.passed else "FAIL"
-        return f"{status}: {self.app_name} ({self.source})"
+        return asdict(self)
 
 
 def _collect_apks_from_assets(assets: list[dict], settings: dict[str, Any]) -> list[str]:
@@ -356,6 +339,10 @@ def _find_release_with_apks(
                 return release, []
 
     return None, []
+
+
+def _optional_regex(pattern: str) -> re.Pattern | None:
+    return re.compile(pattern) if pattern else None
 
 
 def _repo_status_warnings(repo_info: dict[str, Any], owner: str, repo: str) -> list[str]:
@@ -426,9 +413,8 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         return result
 
     title_str = settings.get("filterReleaseTitlesByRegEx", "")
-    notes_str = settings.get("filterReleaseNotesByRegEx", "")
-    title_regex = re.compile(title_str) if title_str else None
-    notes_regex = re.compile(notes_str) if notes_str else None
+    title_regex = _optional_regex(title_str)
+    notes_regex = _optional_regex(settings.get("filterReleaseNotesByRegEx", ""))
 
     target, apk_urls = _find_release_with_apks(releases, settings, title_filter=title_regex, notes_filter=notes_regex)
 
@@ -444,11 +430,15 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         )
         return result
 
-    version = target.get("tag_name", "") or target.get("name", "")
-    version, warning = _extract_version(version, settings)
+    return _finalize_release(result, app, settings, target, apk_urls)
+
+
+def _finalize_release(
+    result: TestResult, app: dict[str, Any], settings: dict[str, Any], release: dict, apk_urls: list[str]
+) -> TestResult:
+    version, warning = _extract_version(release.get("tag_name", "") or release.get("name", ""), settings)
     if warning:
         result.warnings.append(warning)
-
     _finalize_success(result, app, version, apk_urls)
     return result
 
@@ -485,13 +475,7 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         result.error = "No releases with matching APK assets"
         return result
 
-    version = target.get("tag_name", "") or target.get("name", "")
-    version, warning = _extract_version(version, settings)
-    if warning:
-        result.warnings.append(warning)
-
-    _finalize_success(result, app, version, apk_urls)
-    return result
+    return _finalize_release(result, app, settings, target, apk_urls)
 
 
 def _parse_request_headers(settings: dict[str, Any]) -> dict[str, str]:
