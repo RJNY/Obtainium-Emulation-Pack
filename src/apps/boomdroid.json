@@ -5,7 +5,8 @@
   "name": "BoomDroid",
   "additionalSettings": {
     "verifyLatestTag": true,
-    "appName": "BoomDroid"
+    "appName": "BoomDroid",
+    "about": "Play your classic 90's boomer shooters your way! DOOM, Blood, Duke Nukem 3D and many more!"
   },
   "categories": [
     "Emulator"
