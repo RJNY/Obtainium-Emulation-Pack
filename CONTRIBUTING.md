@@ -197,7 +197,7 @@ Before committing, run `just build`, then verify:
 - [ ] The README preview (`out/README.md`) shows a friendly application name (use `nameOverride` if not)
 - [ ] The README table describes the app in a few words to a sentence (set `about` in `additionalSettings`)
 - [ ] The README table links to the correct homepage (use `urlOverride` if not)
-- [ ] Apps that shouldn't be auto-installed are table-only via `meta.excludeFromExport: true`
+- [ ] `meta.excludeFromExport` is only set when the app shares a package ID with another app (see [Choosing Where an App Ships](#choosing-where-an-app-ships))
 
 ## Available Commands
 
@@ -227,21 +227,15 @@ These fields in the `meta` object control how apps are processed:
 
 | Field                 | Type   | Default | Description                                                                     |
 | --------------------- | ------ | ------- | ------------------------------------------------------------------------------- |
-| `excludeFromExport`   | bool   | `false` | Table-only: keep the README row and install link, omit from the release JSON.   |
+| `excludeFromExport`   | bool   | `false` | Install link only: for a package ID clash. Omits the app from the release JSON. |
 | `nameOverride`        | string | `null`  | Override the display name in the README table. Also sets the app's file name.   |
 | `urlOverride`         | string | `null`  | Override the homepage link in the README table.                                 |
 
-### Table-only entries
+### Install-link-only entries
 
 `excludeFromExport: true` keeps an app in the README table with a working Obtainium install link (the Obtainium icon in the **Get** column), but leaves it out of the release JSON.
 
-Importing a release JSON installs everything in it, so this is the right setting whenever an app is worth listing but shouldn't land on every device:
-
-- Beta, nightly, or otherwise unstable builds
-- Apps that only function on one vendor's hardware (e.g. O2P Tweaks)
-- Apps that modify system state, or bundle and install a second app that Obtainium can't see or update
-
-This is a distribution decision, not a quality judgment. Table-only entries are still discoverable and still linked from every release.
+Use it only when the app shares an Android package ID with another app in the pack. Obtainium can't import two apps with one ID, so only one of them may ship. Nightlies with their own ID, vendor-only apps and system tweak apps all ship. `just add-app` asks about this only when it finds a clash.
 
 ## Categories
 
@@ -262,13 +256,7 @@ An app can belong to multiple categories. Validation rejects any other category 
 
 ## Choosing Where an App Ships
 
-Use this decision tree:
+**Does it share an Android package ID with another app already in the pack?** (forks, nightly builds)
 
-1. **Should this app install on every device that imports the pack?**
-
-   - No: Set `excludeFromExport: true` (table-only, see above) and stop here.
-   - Yes: Continue to step 2
-
-2. **Does it share an Android package ID with another app already in the pack?** (forks, nightly builds)
-   - Yes: Set `excludeFromExport: true` on the one that shouldn't ship (usually the nightly). Obtainium cannot import two apps with the same ID.
-   - No: It goes in the pack. This is the default, and it's correct even for device-specific apps.
+- No: It ships in the pack. This is the default, and it's correct for nightlies, pre-releases and device-specific apps too.
+- Yes: The stable app ships. Set `excludeFromExport: true` on the other one (usually the nightly or the fork).

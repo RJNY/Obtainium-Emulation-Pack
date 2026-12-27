@@ -1,6 +1,8 @@
 import importlib
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 from urllib.error import URLError
 
@@ -75,3 +77,29 @@ class CategoryMenuTest(unittest.TestCase):
     def test_menu_offers_every_other_category(self) -> None:
         expected = [category for category in add_app.CATEGORIES if category != add_app.PICKS_CATEGORY]
         self.assertEqual(self._menu_options(), expected)
+
+
+class ExcludeFromExportTest(unittest.TestCase):
+    def _ask(self, clashing_apps: list[dict], typed: str = "") -> tuple[bool, mock.Mock]:
+        with mock.patch("builtins.input", return_value=typed) as asked, mock.patch("builtins.print"):
+            return add_app._prompt_exclude_from_export(clashing_apps), asked
+
+    def test_no_clash_ships_without_asking(self) -> None:
+        excluded, asked = self._ask([])
+        self.assertFalse(excluded)
+        asked.assert_not_called()
+
+    def test_clash_defaults_to_keeping_the_stable_app(self) -> None:
+        excluded, asked = self._ask([{"name": "Stable"}])
+        self.assertTrue(excluded)
+        self.assertIn("Stable", asked.call_args.args[0])
+
+    def test_clash_can_ship_the_new_app_instead(self) -> None:
+        self.assertFalse(self._ask([{"name": "Stable"}], "n")[0])
+
+    def test_shipping_the_new_app_excludes_the_old_one(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stable.json"
+            with mock.patch("builtins.print"):
+                add_app._exclude_from_export([(path, {"id": "com.example.emu", "name": "Stable"})])
+            self.assertEqual(json.loads(path.read_text())["meta"], {"excludeFromExport": True})

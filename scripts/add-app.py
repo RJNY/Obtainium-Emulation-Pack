@@ -3,12 +3,13 @@
 
 import json
 import sys
+from pathlib import Path
 
 from constants import CATEGORIES, PICKS_CATEGORY
 from http_client import fetch_json, github_headers
-from pack import PackError, app_path, load_apps, normalize_app, repo_relative, write_app
+from pack import PackError, app_path, load_app_files, load_apps, normalize_app, repo_relative, write_app
 from package_id import format_detection_message, resolve_package_id
-from utils import detect_source_from_url, get_display_name, load_dotenv, parse_owner_repo
+from utils import detect_source_from_url, get_display_name, load_dotenv, parse_owner_repo, should_include_app
 
 REPO_SOURCES = {"GitHub", "GitLab", "Codeberg"}
 REPO_API_URLS = {
@@ -160,11 +161,29 @@ def _prompt_package_id(url: str, source: str, existing_apps: list[dict]) -> str 
     same_id = _names_using_id(existing_apps, app_id)
     if same_id:
         print(f"  Warning: '{app_id}' is already used by {', '.join(same_id)}.")
-        print("  Obtainium can't import two apps with one ID, so only one of them may be in the pack.")
-        print("  'Include in the pack?' will default to No.")
+        print("  Obtainium can't import two apps with one ID, so only one of them may ship in the pack.")
         if not prompt_yes_no("  Continue anyway?", False):
             return None
     return app_id
+
+
+def _shipped_app_files_using_id(app_id: str) -> list[tuple[Path, dict]]:
+    return [(path, app) for path, app in load_app_files() if app.get("id") == app_id and should_include_app(app)]
+
+
+def _prompt_exclude_from_export(clashing_apps: list[dict]) -> bool:
+    if not clashing_apps:
+        return False
+    names = ", ".join(get_display_name(app) for app in clashing_apps)
+    print(f"\n{names} already ships with this package ID. The stable app should ship; the other is install-link only.")
+    return prompt_yes_no(f"Exclude this app from export so {names} keeps shipping?", True)
+
+
+def _exclude_from_export(app_files: list[tuple[Path, dict]]) -> None:
+    for path, app in app_files:
+        app.setdefault("meta", {})["excludeFromExport"] = True
+        write_app(app, path)
+        print(f"  {get_display_name(app)} is now install-link only ({repo_relative(path)})")
 
 
 def _prompt_description(url: str, source: str) -> str:
@@ -276,8 +295,9 @@ def main() -> int:
     description = _prompt_description(url, source)
     category = _prompt_category()
 
-    readme_only = not prompt_yes_no("Include in the pack?", not _names_using_id(existing_apps, app_id))
-    print(f"  Include in the pack: {'No' if readme_only else 'Yes'}")
+    clashing_files = _shipped_app_files_using_id(app_id)
+    readme_only = _prompt_exclude_from_export([app for _, app in clashing_files])
+    print(f"  Ships in the pack: {'No, install link only' if readme_only else 'Yes'}")
 
     include_prereleases = prompt_yes_no("Include pre-releases?", False)
     print(f"  Include pre-releases: {'Yes' if include_prereleases else 'No'}")
@@ -318,6 +338,8 @@ def main() -> int:
 
     write_app(app_entry, app_file)
     print(f"\nApp saved to {repo_relative(app_file)}")
+    if not readme_only:
+        _exclude_from_export(clashing_files)
 
     if prompt_yes_no("\nRun live test on this app?", True):
         from importlib import import_module
