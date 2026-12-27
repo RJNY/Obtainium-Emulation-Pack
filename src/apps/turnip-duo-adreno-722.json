@@ -1,0 +1,15 @@
+{
+  "id": "1419722963",
+  "url": "https://github.com/sherft2607/turnip-adreno722-duo",
+  "author": "sherft2607",
+  "name": "Turnip Duo (Adreno 722)",
+  "additionalSettings": {
+    "trackOnly": true,
+    "appName": "Turnip Duo (Adreno 722)",
+    "about": "Turnip GPU drivers for the Retroid Pocket Duo"
+  },
+  "categories": [
+    "Track Only"
+  ],
+  "overrideSource": "GitHub"
+}

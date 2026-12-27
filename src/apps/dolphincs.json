@@ -1,0 +1,13 @@
+{
+  "id": "com.joeyos.dolphinemu",
+  "url": "https://github.com/JoeysRetroHandhelds/DolphinCS",
+  "author": "JoeysRetroHandhelds",
+  "name": "DolphinCS",
+  "additionalSettings": {
+    "about": "GameCube and Wii emulator (Dolphin fork with custom storage locations)"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "overrideSource": "GitHub"
+}
