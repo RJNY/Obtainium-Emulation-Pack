@@ -1,0 +1,19 @@
+{
+  "id": "io.github.itsretropup.boomdroid",
+  "url": "https://github.com/ItsRetroPup/BoomDroid",
+  "author": "ItsRetroPup",
+  "name": "BoomDroid",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "appName": "BoomDroid",
+    "about": "Play your classic 90's boomer shooters your way! DOOM, Blood, Duke Nukem 3D and many more!"
+  },
+  "categories": [
+    "Emulator"
+  ],
+  "allowIdChange": true,
+  "overrideSource": "GitHub",
+  "meta": {
+    "nameOverride": "BoomDroid"
+  }
+}
