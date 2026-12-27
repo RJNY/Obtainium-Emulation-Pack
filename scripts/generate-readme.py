@@ -16,7 +16,8 @@ PAGES_DIR = REPO_ROOT / "pages"
 DEFAULT_OUTPUT = REPO_ROOT / "out" / "README.md"
 IMAGE_FILES = {"get": "obtainium.svg", "star": "star.svg"}
 ICON = "![Add to Obtainium][get]"
-STAR = "![RJNY's Essentials][star]"
+# GitHub links every image to its own file unless it sits in a <picture>.
+STAR = "<picture>![RJNY's Essentials][star]</picture>"
 # GitHub shrinks table images to their column's text width; invisible figure spaces hold the star column open.
 STAR_COLUMN_HEADER = "&#8199;" * 3
 

@@ -15,7 +15,7 @@ SETTINGS = {"categories": "{}"}
 
 PICK = readme.PICKS_CATEGORY
 PAGES = "pages"
-STAR = "![RJNY's Essentials][star]"
+STAR = "<picture>![RJNY's Essentials][star]</picture>"
 
 
 class CategoryTablesTest(unittest.TestCase):
