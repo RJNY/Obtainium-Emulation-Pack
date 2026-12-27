@@ -118,18 +118,39 @@ class TimeoutRetryProperty(unittest.TestCase):
 class VersionExtractionProperty(unittest.TestCase):
     """9a99376: empty matchGroupToUse must use the whole match, and $N follows Obtainium, not Match.expand."""
 
-    TEMPLATES = ("", " ", "0", "1", "2", " 1 ", "$0", "$1", "$2.$1", "$1$2", "v-$1", "\\$1", "literal", "$9", "\\1")
+    TEMPLATES = (
+        None,
+        "",
+        " ",
+        "0",
+        "1",
+        "2",
+        " 1 ",
+        "$0",
+        "$1",
+        "$2.$1",
+        "$1$10",
+        "v-$1",
+        "\\$1",
+        "literal",
+        "$9",
+        "\\1",
+    )
+    PATTERNS = (r"([0-9]+)", r"([0-9]+)?", r"[0-9]*", r"\d+", r"([a-z]+)-([0-9]+)", r"([0-9]+)-([0-9]+)-([0-9]+)")
 
-    def _generate(self, rng: random.Random) -> tuple[str, str, str]:
-        groups = rng.randint(0, 3)
-        pattern = "-".join([r"([0-9]+)"] * groups) or r"[0-9]+"
-        matches = ["-".join(str(rng.randint(0, 99)) for _ in range(max(groups, 1))) for _ in range(rng.randint(1, 3))]
-        return pattern, rng.choice(self.TEMPLATES), "v" + " v".join(matches) + rng.choice(["", ".apk"])
+    def _generate(self, rng: random.Random) -> tuple[str, str | None, str]:
+        parts = [rng.choice(["v", "", "rc-"]) + "-".join(str(rng.randint(0, 99)) for _ in range(rng.randint(1, 3)))]
+        parts += [rng.choice(["x", "\u0661\u0662", ".apk", "beta"]) for _ in range(rng.randint(0, 2))]
+        rng.shuffle(parts)
+        return rng.choice(self.PATTERNS), rng.choice(self.TEMPLATES), " ".join(parts)
 
-    def _expected(self, pattern: str, template: str, subject: str) -> str | None:
+    def _expected(self, pattern: str, template: str | None, subject: str) -> str | None:
         """A direct port of Obtainium's extractVersion; None where Obtainium throws."""
-        last = list(re.finditer(pattern, subject))[-1]
-        output = template.strip() or "0"
+        matches = list(re.finditer(pattern, subject, re.ASCII))
+        if not matches:
+            return None
+        last = matches[-1]
+        output = (template or "").strip() or "0"
         if re.fullmatch(r"[0-9]+", output):
             output = f"${output}"
         numbers = re.findall(r"\$[0-9]+", output)
@@ -142,7 +163,7 @@ class VersionExtractionProperty(unittest.TestCase):
                 output = output.replace(number, last.group(int(number[1:])) or "")
         return output or None
 
-    def _check(self, case: tuple[str, str, str]) -> None:
+    def _check(self, case: tuple[str, str | None, str]) -> None:
         pattern, template, subject = case
         settings = {"versionExtractionRegEx": pattern, "matchGroupToUse": template}
         version, warning = live_test._extract_version(subject, settings)
@@ -452,7 +473,9 @@ class PackDataProperty(unittest.TestCase):
                 parsed = urllib.parse.urlparse(app["url"])
                 segments = [p for p in parsed.path.split("/") if p and p != "-"]
                 self.assertNotIn("releases", segments, app["url"])
-                if source != "GitLab":
+                if source == "GitLab":
+                    self.assertGreaterEqual(len(segments), 2, app["url"])
+                else:
                     self.assertEqual(len(segments), 2, app["url"])
                 self.assertFalse(parsed.query, app["url"])
 

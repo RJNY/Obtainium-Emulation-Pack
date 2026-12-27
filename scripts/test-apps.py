@@ -216,31 +216,28 @@ def _replace_match_groups(match: re.Match, group_string: str) -> str | None:
 
 
 def _last_match(regex: str, text: str) -> re.Match | None:
-    """Obtainium versions from the last match, not the first."""
-    matches = list(re.finditer(regex, text))
+    """Obtainium versions from the last match, not the first. Dart regexes are ASCII-only, like re.ASCII."""
+    matches = list(re.finditer(regex, text, re.ASCII))
     return matches[-1] if matches else None
 
 
 def _extract_version(raw_version: str, settings: dict[str, Any]) -> tuple[str, str | None]:
-    """Apply versionExtractionRegEx. Returns (version, warning_or_none)."""
+    """Apply versionExtractionRegEx. Returns (version, warning_or_none) where Obtainium would fail instead."""
     regex_str = settings.get("versionExtractionRegEx", "")
     if not regex_str or not raw_version:
         return raw_version, None
     try:
         match = _last_match(regex_str, raw_version)
-        if match:
-            group_to_use = settings.get("matchGroupToUse", "").strip()
-            if group_to_use:
-                version = _replace_match_groups(match, group_to_use)
-                if version:
-                    return version, None
-                return raw_version, "matchGroupToUse produced no result"
-            return match.group(0), None
+        if not match:
+            return raw_version, "versionExtractionRegEx does not match"
+        version = _replace_match_groups(match, (settings.get("matchGroupToUse") or "").strip() or "0")
     except re.error as e:
         return raw_version, f"versionExtractionRegEx error: {e}"
     except IndexError:
         return raw_version, "matchGroupToUse names a group versionExtractionRegEx does not have"
-    return raw_version, None
+    if not version:
+        return raw_version, "matchGroupToUse produced no result"
+    return version, None
 
 
 def _check_apk_index(app: dict[str, Any], apk_count: int) -> str | None:
@@ -381,6 +378,7 @@ def _start_repo_status_check(
 
 def _size_repo_status_pool(workers: int) -> None:
     global repo_status_pool
+    repo_status_pool.shutdown(wait=False)
     repo_status_pool = ThreadPoolExecutor(max_workers=workers)
 
 
