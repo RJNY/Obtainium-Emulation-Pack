@@ -17,6 +17,8 @@ DEFAULT_OUTPUT = REPO_ROOT / "out" / "README.md"
 IMAGE_FILES = {"get": "obtainium.svg", "star": "star.svg"}
 ICON = "![Add to Obtainium][get]"
 STAR = "![RJNY's Essentials][star]"
+# GitHub shrinks table images to their column's text width, so the star column needs a text header.
+STAR_COLUMN_HEADER = "&nbsp;⭐&nbsp;"
 
 TABLE_INTRO = [
     "## What's in the Pack\n",
@@ -24,7 +26,7 @@ TABLE_INTRO = [
     f"{STAR} = RJNY's Essentials: The apps every device should have.\n",
 ]
 TABLE_HEADER = [
-    f"| {STAR} | Get | App | Description |",
+    f"| {STAR_COLUMN_HEADER} | Get | App | Description |",
     "|:--:|:---:|-----|-------------|",
 ]
 
