@@ -10,7 +10,7 @@ import os
 import re
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from functools import cmp_to_key
 from html.parser import HTMLParser
 from typing import Any
@@ -25,6 +25,9 @@ MAX_RELEASES_TO_CHECK = 100
 APK_EXTENSIONS = (".apk", ".xapk")
 MAX_DISPLAYED_APK_URLS = 3
 MAX_DISPLAYED_APKS = 10
+DEFAULT_JOBS = 32
+
+REPO_STATUS_POOL = ThreadPoolExecutor(max_workers=DEFAULT_JOBS)
 
 
 URL_IN_TEXT_RE = re.compile(
@@ -359,15 +362,27 @@ def _repo_status_warnings(repo_info: dict[str, Any], owner: str, repo: str) -> l
     return warnings
 
 
-def _check_repo_status(
-    result: "TestResult", api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
-) -> None:
+def _fetch_repo_status(
+    api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
+) -> tuple[list[str], list[str]]:
+    """Returns (warnings, repo_warnings) so it can run while the releases list loads."""
     try:
         repo_info = fetch_json(api_url, headers=headers, allow_insecure=insecure).json()
     except Exception as e:
-        result.warnings.append(f"Could not check repo status: {e}")
-        return
-    result.repo_warnings.extend(_repo_status_warnings(repo_info, owner, repo))
+        return [f"Could not check repo status: {e}"], []
+    return [], _repo_status_warnings(repo_info, owner, repo)
+
+
+def _start_repo_status_check(
+    api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
+) -> Future:
+    return REPO_STATUS_POOL.submit(_fetch_repo_status, api_url, owner, repo, headers, insecure)
+
+
+def _apply_repo_status(result: "TestResult", repo_status: Future) -> None:
+    warnings, repo_warnings = repo_status.result()
+    result.warnings.extend(warnings)
+    result.repo_warnings.extend(repo_warnings)
 
 
 def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
@@ -381,6 +396,8 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         return result
 
     api_url = f"https://api.github.com/repos/{owner}/{repo}/releases?per_page={MAX_RELEASES_TO_CHECK}"
+    repo_api_url = f"https://api.github.com/repos/{owner}/{repo}"
+    repo_status = _start_repo_status_check(repo_api_url, owner, repo, github_headers(), insecure)
 
     try:
         response = fetch_json(api_url, headers=github_headers(), allow_insecure=insecure)
@@ -395,8 +412,7 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     if remaining and int(remaining) < 10:
         result.warnings.append(f"GitHub API rate limit low: {remaining} remaining")
 
-    repo_api_url = f"https://api.github.com/repos/{owner}/{repo}"
-    _check_repo_status(result, repo_api_url, owner, repo, github_headers(), insecure)
+    _apply_repo_status(result, repo_status)
 
     if not releases:
         result.error = "No releases found"
@@ -441,6 +457,8 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         return result
 
     api_url = f"https://{host}/api/v1/repos/{owner}/{repo}/releases?limit={MAX_RELEASES_TO_CHECK}"
+    repo_api_url = f"https://{host}/api/v1/repos/{owner}/{repo}"
+    repo_status = _start_repo_status_check(repo_api_url, owner, repo, None, insecure)
 
     try:
         releases = fetch_json(api_url, allow_insecure=insecure).json()
@@ -448,8 +466,7 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         result.error = f"Codeberg API error: {e}"
         return result
 
-    repo_api_url = f"https://{host}/api/v1/repos/{owner}/{repo}"
-    _check_repo_status(result, repo_api_url, owner, repo, None, insecure)
+    _apply_repo_status(result, repo_status)
 
     if not releases:
         result.error = "No releases found"
@@ -697,8 +714,8 @@ def main() -> int:
         "-j",
         "--jobs",
         type=int,
-        default=8,
-        help="Number of parallel workers (default: 8, use 1 for serial)",
+        default=DEFAULT_JOBS,
+        help=f"Number of parallel workers (default: {DEFAULT_JOBS}, use 1 for serial)",
     )
     parser.add_argument(
         "--json",
