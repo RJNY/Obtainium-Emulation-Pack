@@ -48,8 +48,10 @@ class VersionExtractionTest(unittest.TestCase):
         settings = {"versionExtractionRegEx": r"(\d+)-(\d+)", "matchGroupToUse": "$2.$1"}
         self.assertEqual(live_test._extract_version("10-20", settings), ("20.10", None))
 
-    def test_no_match_keeps_raw_version(self) -> None:
-        self.assertEqual(live_test._extract_version("abc", {"versionExtractionRegEx": r"\d+"}), ("abc", None))
+    def test_no_match_keeps_raw_version_and_warns(self) -> None:
+        version, warning = live_test._extract_version("abc", {"versionExtractionRegEx": r"\d+"})
+        self.assertEqual(version, "abc")
+        self.assertIsNotNone(warning)
 
     def test_invalid_regex_warns(self) -> None:
         version, warning = live_test._extract_version("abc", {"versionExtractionRegEx": "("})

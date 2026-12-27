@@ -323,11 +323,7 @@ def extract_android_manifest_from_apk_url(url: str) -> bytes:
         return extract_android_manifest_from_apk(body)
 
     tail_start = max(0, size - ZIP_TAIL_SIZE)
-    tail = _http_range(url, tail_start, size - 1)
-    eocd = tail.rfind(ZIP_EOCD_SIG)
-    if eocd < 0:
-        raise ValueError("ZIP end-of-central-directory not found")
-    cd_size, cd_offset = struct.unpack_from("<II", tail, eocd + 12)
+    cd_size, cd_offset = _central_directory_location(_http_range(url, tail_start, size - 1))
     if cd_offset + cd_size > size:
         raise ValueError("invalid ZIP central directory bounds")
     cd = _http_range(url, cd_offset, cd_offset + cd_size - 1)
@@ -367,11 +363,15 @@ def _find_zip_entry(cd: bytes, name: str) -> tuple[int, int, int]:
     raise ValueError(f"{name} not found in APK")
 
 
-def _extract_zip_entry(apk_data: bytes, name: str) -> bytes:
-    eocd = apk_data.rfind(ZIP_EOCD_SIG)
+def _central_directory_location(data: bytes) -> tuple[int, int]:
+    eocd = data.rfind(ZIP_EOCD_SIG)
     if eocd < 0:
         raise ValueError("ZIP end-of-central-directory not found")
-    cd_size, cd_offset = struct.unpack_from("<II", apk_data, eocd + 12)
+    return struct.unpack_from("<II", data, eocd + 12)
+
+
+def _extract_zip_entry(apk_data: bytes, name: str) -> bytes:
+    cd_size, cd_offset = _central_directory_location(apk_data)
     cd = apk_data[cd_offset : cd_offset + cd_size]
     local_off, comp_size, method = _find_zip_entry(cd, name)
     return _inflate_local_entry(apk_data[local_off:], comp_size, method)
@@ -424,7 +424,6 @@ def _pick_apk_asset(assets: list[dict[str, Any]]) -> tuple[str, str] | None:
 
 
 def try_from_apk(url: str, source: str | None) -> PackageIdResult:
-    errors: list[str] = []
     try:
         owner, repo, host = parse_owner_repo(url)
     except ValueError as exc:
@@ -449,71 +448,49 @@ def try_from_apk(url: str, source: str | None) -> PackageIdResult:
         return PackageIdResult(None, (), (f"APK manifest parse failed ({name}): {exc}",))
 
     hit = PackageIdHit(package_id, "apk", name)
-    return PackageIdResult(package_id, (hit,), tuple(errors))
+    return PackageIdResult(package_id, (hit,), ())
 
 
-def _latest_github_apk(owner: str, repo: str) -> tuple[str, str] | None:
-    headers = github_headers()
-    releases = fetch_json(
-        f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=20",
-        headers=headers,
-    ).json()
+def _first_release_apk(releases: Any, forge: str) -> tuple[str, str] | None:
+    """Drafts are skipped, prereleases are not: any APK with the right package ID will do."""
     if not isinstance(releases, list):
-        raise ValueError("unexpected GitHub releases payload")
+        raise ValueError(f"unexpected {forge} releases payload")
     for release in releases:
         if release.get("draft"):
             continue
-        picked = _pick_apk_asset(release.get("assets") or [])
+        picked = _pick_apk_asset([_normalize_asset(asset) for asset in release.get("assets") or []])
         if picked:
             return picked
     return None
+
+
+def _latest_github_apk(owner: str, repo: str) -> tuple[str, str] | None:
+    url = f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=20"
+    return _first_release_apk(fetch_json(url, headers=github_headers()).json(), "GitHub")
+
+
+def _normalize_asset(asset: dict[str, Any]) -> dict[str, str]:
+    """Some Gitea versions name the download field browser_download."""
+    download = asset.get("browser_download_url") or asset.get("browser_download") or ""
+    return {"name": asset.get("name") or "", "browser_download_url": download}
 
 
 def _latest_gitea_apk(host: str, owner: str, repo: str) -> tuple[str, str] | None:
     releases = fetch_json(f"https://{host}/api/v1/repos/{owner}/{repo}/releases?limit=20").json()
-    if not isinstance(releases, list):
-        raise ValueError("unexpected Gitea releases payload")
-    for release in releases:
-        if release.get("draft"):
-            continue
-        assets = release.get("assets") or []
-        normalized = []
-        for asset in assets:
-            name = asset.get("name") or ""
-            dl = asset.get("browser_download_url") or asset.get("browser_download") or ""
-            normalized.append({"name": name, "browser_download_url": dl})
-        picked = _pick_apk_asset(normalized)
-        if picked:
-            return picked
-    return None
+    return _first_release_apk(releases, "Gitea")
 
 
 def resolve_package_id(url: str, source: str | None = None) -> PackageIdResult:
     """Cascade: source tree first, then release APK. Best-effort, never raises."""
-    all_hits: list[PackageIdHit] = []
-    all_errors: list[str] = []
-
-    source_result = try_from_source_tree(url, source)
-    all_hits.extend(source_result.hits)
-    all_errors.extend(source_result.errors)
-    if source_result.package_id:
-        return PackageIdResult(
-            source_result.package_id,
-            tuple(all_hits),
-            tuple(all_errors),
-        )
-
-    apk_result = try_from_apk(url, source)
-    all_hits.extend(apk_result.hits)
-    all_errors.extend(apk_result.errors)
-    if apk_result.package_id:
-        return PackageIdResult(
-            apk_result.package_id,
-            tuple(all_hits),
-            tuple(all_errors),
-        )
-
-    return PackageIdResult(None, tuple(all_hits), tuple(all_errors))
+    hits: list[PackageIdHit] = []
+    errors: list[str] = []
+    for attempt in (try_from_source_tree, try_from_apk):
+        result = attempt(url, source)
+        hits.extend(result.hits)
+        errors.extend(result.errors)
+        if result.package_id:
+            return PackageIdResult(result.package_id, tuple(hits), tuple(errors))
+    return PackageIdResult(None, tuple(hits), tuple(errors))
 
 
 def format_detection_message(result: PackageIdResult) -> str:

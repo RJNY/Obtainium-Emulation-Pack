@@ -10,7 +10,8 @@ import os
 import re
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
 from functools import cmp_to_key
 from html.parser import HTMLParser
 from typing import Any
@@ -25,6 +26,9 @@ MAX_RELEASES_TO_CHECK = 100
 APK_EXTENSIONS = (".apk", ".xapk")
 MAX_DISPLAYED_APK_URLS = 3
 MAX_DISPLAYED_APKS = 10
+DEFAULT_JOBS = 32
+
+repo_status_pool = ThreadPoolExecutor(max_workers=DEFAULT_JOBS)
 
 
 URL_IN_TEXT_RE = re.compile(
@@ -115,14 +119,19 @@ def _filter_links_by_extension(links: list[str]) -> list[str]:
     return [link for link in links if link.lower().endswith(APK_EXTENSIONS)]
 
 
+def _is_ascii_digit(s: str) -> bool:
+    """Obtainium's _isDigit: only 0-9 count, so a superscript or Arabic digit sorts as text."""
+    return "0" <= s[:1] <= "9"
+
+
 def _split_alphanumeric(s: str) -> list[str]:
     if not s:
         return []
     parts: list[str] = []
     buf = [s[0]]
-    is_numeric = s[0].isdigit()
+    is_numeric = _is_ascii_digit(s[0])
     for ch in s[1:]:
-        current_is_numeric = ch.isdigit()
+        current_is_numeric = _is_ascii_digit(ch)
         if current_is_numeric == is_numeric:
             buf.append(ch)
         else:
@@ -134,12 +143,12 @@ def _split_alphanumeric(s: str) -> list[str]:
 
 
 def _compare_alphanumeric(a: str, b: str) -> int:
-    """Match Obtainium compareAlphaNumeric (numeric runs compared as ints)."""
+    """Mirrors Obtainium compareAlphaNumeric for ASCII and BMP text (numeric runs compared as ints)."""
     a_parts = _split_alphanumeric(a)
     b_parts = _split_alphanumeric(b)
     for a_part, b_part in zip(a_parts, b_parts, strict=False):
-        a_is_number = a_part.isdigit()
-        b_is_number = b_part.isdigit()
+        a_is_number = _is_ascii_digit(a_part)
+        b_is_number = _is_ascii_digit(b_part)
         if a_is_number and b_is_number:
             cmp = (int(a_part) > int(b_part)) - (int(a_part) < int(b_part))
             if cmp:
@@ -192,38 +201,43 @@ def _apply_apk_filter(urls: list[str], settings: dict[str, Any]) -> list[str]:
 
 
 def _replace_match_groups(match: re.Match, group_string: str) -> str | None:
-    """Replicate Obtainium's replaceMatchGroupsInString behavior."""
-    if re.fullmatch(r"\d+", group_string):
+    """Replicate Obtainium's replaceMatchGroupsInString: $N is a group, and \\$N stays a literal $N."""
+    if re.fullmatch(r"[0-9]+", group_string):
         group_string = f"${group_string}"
-    tokens = list(re.finditer(r"\$(\d+)", group_string))
+    tokens = re.findall(r"\$[0-9]+", group_string)
     if not tokens:
         return None
     result = group_string
     for token in tokens:
-        group_num = int(token.group(1))
-        replacement = match.group(group_num) or ""
-        result = result.replace(token.group(0), replacement)
+        group = match.group(int(token[1:])) or ""
+        escaped = f"\\{token}"
+        result = result.replace(escaped, token) if escaped in result else result.replace(token, group)
     return result
 
 
+def _last_match(regex: str, text: str) -> re.Match | None:
+    """Obtainium versions from the last match, not the first. Dart regexes are ASCII-only, like re.ASCII."""
+    matches = list(re.finditer(regex, text, re.ASCII))
+    return matches[-1] if matches else None
+
+
 def _extract_version(raw_version: str, settings: dict[str, Any]) -> tuple[str, str | None]:
-    """Apply versionExtractionRegEx. Returns (version, warning_or_none)."""
+    """Apply versionExtractionRegEx. Returns (version, warning_or_none) where Obtainium would fail instead."""
     regex_str = settings.get("versionExtractionRegEx", "")
     if not regex_str or not raw_version:
         return raw_version, None
     try:
-        match = re.search(regex_str, raw_version)
-        if match:
-            group_to_use = settings.get("matchGroupToUse", "")
-            if group_to_use:
-                version = _replace_match_groups(match, group_to_use)
-                if version:
-                    return version, None
-                return raw_version, "matchGroupToUse produced no result"
-            return match.group(0), None
+        match = _last_match(regex_str, raw_version)
+        if not match:
+            return raw_version, "versionExtractionRegEx does not match"
+        version = _replace_match_groups(match, (settings.get("matchGroupToUse") or "").strip() or "0")
     except re.error as e:
         return raw_version, f"versionExtractionRegEx error: {e}"
-    return raw_version, None
+    except IndexError:
+        return raw_version, "matchGroupToUse names a group versionExtractionRegEx does not have"
+    if not version:
+        return raw_version, "matchGroupToUse produced no result"
+    return version, None
 
 
 def _check_apk_index(app: dict[str, Any], apk_count: int) -> str | None:
@@ -250,42 +264,24 @@ def _finalize_success(
     result.preferred_apk_index = app.get("preferredApkIndex", 0)
 
 
+@dataclass
 class TestResult:
-    def __init__(self, app_name: str, app_id: str, source: str, url: str):
-        self.app_name = app_name
-        self.app_id = app_id
-        self.source = source
-        self.url = url
-        self.passed = False
-        self.version: str | None = None
-        self.apk_count = 0
-        self.apk_urls: list[str] = []
-        self.preferred_apk_index = 0
-        self.error: str | None = None
-        self.warnings: list[str] = []
-        self.repo_warnings: list[str] = []
-        self.duration_ms = 0
+    app_name: str
+    app_id: str
+    source: str
+    url: str
+    passed: bool = False
+    version: str | None = None
+    apk_count: int = 0
+    apk_urls: list[str] = field(default_factory=list)
+    preferred_apk_index: int = 0
+    error: str | None = None
+    warnings: list[str] = field(default_factory=list)
+    repo_warnings: list[str] = field(default_factory=list)
+    duration_ms: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "app_name": self.app_name,
-            "app_id": self.app_id,
-            "source": self.source,
-            "url": self.url,
-            "passed": self.passed,
-            "version": self.version,
-            "apk_count": self.apk_count,
-            "apk_urls": self.apk_urls,
-            "preferred_apk_index": self.preferred_apk_index,
-            "error": self.error,
-            "warnings": self.warnings,
-            "repo_warnings": self.repo_warnings,
-            "duration_ms": self.duration_ms,
-        }
-
-    def __repr__(self) -> str:
-        status = "PASS" if self.passed else "FAIL"
-        return f"{status}: {self.app_name} ({self.source})"
+        return asdict(self)
 
 
 def _collect_apks_from_assets(assets: list[dict], settings: dict[str, Any]) -> list[str]:
@@ -348,6 +344,10 @@ def _find_release_with_apks(
     return None, []
 
 
+def _optional_regex(pattern: str) -> re.Pattern | None:
+    return re.compile(pattern) if pattern else None
+
+
 def _repo_status_warnings(repo_info: dict[str, Any], owner: str, repo: str) -> list[str]:
     """A moved repo still resolves through a redirect, so it only shows up here."""
     warnings = []
@@ -359,15 +359,33 @@ def _repo_status_warnings(repo_info: dict[str, Any], owner: str, repo: str) -> l
     return warnings
 
 
-def _check_repo_status(
-    result: "TestResult", api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
-) -> None:
+def _fetch_repo_status(
+    api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
+) -> tuple[list[str], list[str]]:
+    """Returns (warnings, repo_warnings) so it can run while the releases list loads."""
     try:
         repo_info = fetch_json(api_url, headers=headers, allow_insecure=insecure).json()
     except Exception as e:
-        result.warnings.append(f"Could not check repo status: {e}")
-        return
-    result.repo_warnings.extend(_repo_status_warnings(repo_info, owner, repo))
+        return [f"Could not check repo status: {e}"], []
+    return [], _repo_status_warnings(repo_info, owner, repo)
+
+
+def _start_repo_status_check(
+    api_url: str, owner: str, repo: str, headers: dict[str, str] | None, insecure: bool
+) -> Future[tuple[list[str], list[str]]]:
+    return repo_status_pool.submit(_fetch_repo_status, api_url, owner, repo, headers, insecure)
+
+
+def _size_repo_status_pool(workers: int) -> None:
+    global repo_status_pool
+    repo_status_pool.shutdown(wait=False)
+    repo_status_pool = ThreadPoolExecutor(max_workers=workers)
+
+
+def _apply_repo_status(result: "TestResult", repo_status: Future[tuple[list[str], list[str]]]) -> None:
+    warnings, repo_warnings = repo_status.result()
+    result.warnings.extend(warnings)
+    result.repo_warnings.extend(repo_warnings)
 
 
 def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
@@ -381,6 +399,8 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         return result
 
     api_url = f"https://api.github.com/repos/{owner}/{repo}/releases?per_page={MAX_RELEASES_TO_CHECK}"
+    repo_api_url = f"https://api.github.com/repos/{owner}/{repo}"
+    repo_status = _start_repo_status_check(repo_api_url, owner, repo, github_headers(), insecure)
 
     try:
         response = fetch_json(api_url, headers=github_headers(), allow_insecure=insecure)
@@ -389,23 +409,22 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         result.error = f"GitHub API error: {e}"
         if "403" in str(e) or "rate" in str(e).lower():
             result.error += " (rate limited - set GITHUB_TOKEN env var)"
+        repo_status.cancel()
         return result
 
     remaining = response.headers.get("x-ratelimit-remaining", "")
     if remaining and int(remaining) < 10:
         result.warnings.append(f"GitHub API rate limit low: {remaining} remaining")
 
-    repo_api_url = f"https://api.github.com/repos/{owner}/{repo}"
-    _check_repo_status(result, repo_api_url, owner, repo, github_headers(), insecure)
+    _apply_repo_status(result, repo_status)
 
     if not releases:
         result.error = "No releases found"
         return result
 
     title_str = settings.get("filterReleaseTitlesByRegEx", "")
-    notes_str = settings.get("filterReleaseNotesByRegEx", "")
-    title_regex = re.compile(title_str) if title_str else None
-    notes_regex = re.compile(notes_str) if notes_str else None
+    title_regex = _optional_regex(title_str)
+    notes_regex = _optional_regex(settings.get("filterReleaseNotesByRegEx", ""))
 
     target, apk_urls = _find_release_with_apks(releases, settings, title_filter=title_regex, notes_filter=notes_regex)
 
@@ -421,11 +440,15 @@ def test_github(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         )
         return result
 
-    version = target.get("tag_name", "") or target.get("name", "")
-    version, warning = _extract_version(version, settings)
+    return _finalize_release(result, app, settings, target, apk_urls)
+
+
+def _finalize_release(
+    result: TestResult, app: dict[str, Any], settings: dict[str, Any], release: dict, apk_urls: list[str]
+) -> TestResult:
+    version, warning = _extract_version(release.get("tag_name", "") or release.get("name", ""), settings)
     if warning:
         result.warnings.append(warning)
-
     _finalize_success(result, app, version, apk_urls)
     return result
 
@@ -441,15 +464,17 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         return result
 
     api_url = f"https://{host}/api/v1/repos/{owner}/{repo}/releases?limit={MAX_RELEASES_TO_CHECK}"
+    repo_api_url = f"https://{host}/api/v1/repos/{owner}/{repo}"
+    repo_status = _start_repo_status_check(repo_api_url, owner, repo, None, insecure)
 
     try:
         releases = fetch_json(api_url, allow_insecure=insecure).json()
     except Exception as e:
         result.error = f"Codeberg API error: {e}"
+        repo_status.cancel()
         return result
 
-    repo_api_url = f"https://{host}/api/v1/repos/{owner}/{repo}"
-    _check_repo_status(result, repo_api_url, owner, repo, None, insecure)
+    _apply_repo_status(result, repo_status)
 
     if not releases:
         result.error = "No releases found"
@@ -461,13 +486,7 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
         result.error = "No releases with matching APK assets"
         return result
 
-    version = target.get("tag_name", "") or target.get("name", "")
-    version, warning = _extract_version(version, settings)
-    if warning:
-        result.warnings.append(warning)
-
-    _finalize_success(result, app, version, apk_urls)
-    return result
+    return _finalize_release(result, app, settings, target, apk_urls)
 
 
 def _parse_request_headers(settings: dict[str, Any]) -> dict[str, str]:
@@ -697,8 +716,8 @@ def main() -> int:
         "-j",
         "--jobs",
         type=int,
-        default=8,
-        help="Number of parallel workers (default: 8, use 1 for serial)",
+        default=DEFAULT_JOBS,
+        help=f"Number of parallel workers (default: {DEFAULT_JOBS}, use 1 to test one app at a time)",
     )
     parser.add_argument(
         "--json",
@@ -712,6 +731,7 @@ def main() -> int:
     verbose = args.verbose
     show_apks = args.apks
     workers = max(args.jobs, 1)
+    _size_repo_status_pool(workers)
     json_output = args.json
 
     try:

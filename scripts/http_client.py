@@ -5,6 +5,7 @@ import os
 import ssl
 import time
 from dataclasses import dataclass
+from functools import cache
 from typing import Any
 from urllib.error import URLError
 from urllib.request import Request, urlopen
@@ -52,6 +53,7 @@ def fetch_json(url: str, *, headers: dict[str, str] | None = None, allow_insecur
     return fetch(url, headers={"Accept": "application/json", **(headers or {})}, allow_insecure=allow_insecure)
 
 
+@cache
 def _ssl_context(allow_insecure: bool) -> ssl.SSLContext:
     ctx = ssl.create_default_context()
     if allow_insecure:
