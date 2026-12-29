@@ -1,7 +1,7 @@
 {
   "id": "com.droiddeck.launcher",
-  "url": "https://github.com/Droid-Deck/DroidDeck",
-  "author": "Droid-Deck",
+  "url": "https://gitlab.com/droiddeck/DroidDeck",
+  "author": "droiddeck",
   "name": "Droiddeck",
   "additionalSettings": {
     "about": "Steam client with Proton"
@@ -10,5 +10,5 @@
     "PC Emulation",
     "* RJNY's Essentials"
   ],
-  "overrideSource": "GitHub"
+  "overrideSource": "GitLab"
 }
