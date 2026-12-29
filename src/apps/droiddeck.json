@@ -3,6 +3,7 @@
   "url": "https://gitlab.com/droiddeck/DroidDeck",
   "author": "droiddeck",
   "name": "Droiddeck",
+  "preferredApkIndex": 3,
   "additionalSettings": {
     "about": "Steam client with Proton"
   },
