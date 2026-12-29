@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass, field
 from functools import cmp_to_key
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import quote, urljoin, urlparse
 
 from help_formatter import StyledHelpFormatter
 from http_client import fetch, fetch_json, github_headers
@@ -351,7 +351,7 @@ def _optional_regex(pattern: str) -> re.Pattern | None:
 def _repo_status_warnings(repo_info: dict[str, Any], owner: str, repo: str) -> list[str]:
     """A moved repo still resolves through a redirect, so it only shows up here."""
     warnings = []
-    full_name = repo_info.get("full_name", "")
+    full_name = repo_info.get("full_name") or repo_info.get("path_with_namespace", "")
     if full_name and full_name.lower() != f"{owner}/{repo}".lower():
         warnings.append(f"Repo moved to {full_name}: update url (and author if the owner changed)")
     if repo_info.get("archived"):
@@ -482,6 +482,79 @@ def test_codeberg(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
 
     target, apk_urls = _find_release_with_apks(releases, settings)
 
+    if not target:
+        result.error = "No releases with matching APK assets"
+        return result
+
+    return _finalize_release(result, app, settings, target, apk_urls)
+
+
+def _parse_gitlab_project(url: str) -> tuple[str, str]:
+    """(host, project path) for a GitLab URL. Subgroups keep every path segment."""
+    parsed = urlparse(url)
+    parts = [part for part in parsed.path.split("/") if part]
+    if "-" in parts:
+        parts = parts[: parts.index("-")]
+    if len(parts) < 2:
+        raise ValueError(f"Cannot parse GitLab project from: {url}")
+    return parsed.netloc.lower().removeprefix("www."), "/".join(parts).removesuffix(".git")
+
+
+def _gitlab_auth_query(settings: dict[str, Any]) -> str:
+    creds = settings.get("gitlab-creds", "")
+    return f"private_token={creds}" if creds else ""
+
+
+def _gitlab_release_assets(release: dict) -> list[dict[str, str]]:
+    """GitLab release links that are installable APKs, in the GitHub asset shape."""
+    assets = []
+    for link in (release.get("assets") or {}).get("links") or []:
+        name = link.get("name") or ""
+        url = link.get("direct_asset_url") or link.get("url") or ""
+        if name.lower().endswith(APK_EXTENSIONS) or url.lower().endswith(APK_EXTENSIONS):
+            assets.append({"name": name or url.rsplit("/", 1)[-1], "browser_download_url": url})
+    return assets
+
+
+def _gitlab_releases_with_assets(releases: list[dict]) -> list[dict]:
+    return [{**release, "assets": _gitlab_release_assets(release)} for release in releases]
+
+
+def test_gitlab(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
+    result = TestResult(app["name"], app["id"], "GitLab", app["url"])
+    insecure = settings.get("allowInsecure", False)
+
+    try:
+        host, project_path = _parse_gitlab_project(app["url"])
+    except ValueError as e:
+        result.error = str(e)
+        return result
+
+    auth = _gitlab_auth_query(settings)
+    project_api = f"https://{host}/api/v4/projects/{quote(project_path, safe='')}"
+    query = "&".join(part for part in (auth, f"per_page={MAX_RELEASES_TO_CHECK}") if part)
+    owner, _, repo = project_path.partition("/")
+    repo_status = _start_repo_status_check(
+        f"{project_api}?{auth}" if auth else project_api, owner, repo, None, insecure
+    )
+
+    try:
+        releases = fetch_json(f"{project_api}/releases?{query}", allow_insecure=insecure).json()
+    except Exception as e:
+        result.error = f"GitLab API error: {e}"
+        repo_status.cancel()
+        return result
+
+    _apply_repo_status(result, repo_status)
+
+    if not isinstance(releases, list):
+        result.error = "Unexpected GitLab releases payload"
+        return result
+    if not releases:
+        result.error = "No releases found"
+        return result
+
+    target, apk_urls = _find_release_with_apks(_gitlab_releases_with_assets(releases), settings)
     if not target:
         result.error = "No releases with matching APK assets"
         return result
@@ -630,6 +703,8 @@ def test_app(app: dict[str, Any]) -> TestResult:
         result = test_github(app, settings)
     elif source == "Codeberg":
         result = test_codeberg(app, settings)
+    elif source == "GitLab":
+        result = test_gitlab(app, settings)
     elif source in ("HTML", "DirectAPKLink"):
         result = test_html(app, settings)
     else:
