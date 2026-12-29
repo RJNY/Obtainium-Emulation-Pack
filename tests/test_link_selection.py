@@ -1,5 +1,7 @@
 import importlib
 import unittest
+from unittest import mock
+from urllib.error import HTTPError
 
 from tests.fixtures import make_app
 
@@ -79,3 +81,41 @@ class LinkExtractionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HostBlockedTest(unittest.TestCase):
+    def _app(self, **settings) -> dict:
+        app = make_app(url="https://example.com/downloads", additionalSettings=settings)
+        del app["overrideSource"]
+        return app
+
+    def _test(self, error: Exception) -> object:
+        with mock.patch.object(live_test, "fetch", side_effect=error):
+            return live_test.test_app(self._app())
+
+    def _forbidden(self) -> HTTPError:
+        return HTTPError("https://example.com/downloads", 403, "Forbidden", {}, None)
+
+    def test_a_403_is_a_warning_not_a_failure(self) -> None:
+        result = self._test(self._forbidden())
+        self.assertTrue(result.passed)
+        self.assertIsNone(result.error)
+        self.assertEqual(len(result.warnings), 1)
+        self.assertIn("403", result.warnings[0])
+
+    def test_a_403_on_an_intermediate_link_is_a_warning(self) -> None:
+        app = make_app(
+            url="https://example.com/downloads",
+            overrideSource="HTML",
+            additionalSettings={"intermediateLink": [{"customLinkFilterRegex": "next"}]},
+        )
+        with mock.patch.object(live_test, "fetch", side_effect=self._forbidden()):
+            result = live_test.test_app(app)
+        self.assertTrue(result.passed)
+        self.assertIn("403", result.warnings[0])
+
+    def test_other_http_errors_still_fail(self) -> None:
+        error = HTTPError("https://example.com/downloads", 404, "Not Found", {}, None)
+        result = self._test(error)
+        self.assertFalse(result.passed)
+        self.assertIn("Failed to fetch final URL", result.error)

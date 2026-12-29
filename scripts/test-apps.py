@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field
 from functools import cmp_to_key
 from html.parser import HTMLParser
 from typing import Any
+from urllib.error import HTTPError
 from urllib.parse import quote, urljoin, urlparse
 
 from help_formatter import StyledHelpFormatter
@@ -573,13 +574,24 @@ def _parse_request_headers(settings: dict[str, Any]) -> dict[str, str]:
     return headers
 
 
+def _is_forbidden(error: Exception) -> bool:
+    """A 403 is the host refusing this client (bot check or rate limit), not a broken app config."""
+    return isinstance(error, HTTPError) and error.code == 403
+
+
+def _host_blocked(result: "TestResult", url: str) -> "TestResult":
+    result.passed = True
+    result.warnings.append(f"Host answered 403 Forbidden for {url}: could not check, try again later")
+    return result
+
+
 def _follow_intermediate_links(
     start_url: str,
     steps: list[dict],
     headers: dict[str, str],
     allow_insecure: bool = False,
-) -> tuple[str, str | None]:
-    """Walk intermediateLink chain. Returns (final_url, error_or_none)."""
+) -> tuple[str, str | None, str | None]:
+    """Walk intermediateLink chain. Returns (final_url, error_or_none, blocked_url_or_none)."""
     current_url = start_url
     for i, step in enumerate(steps):
         if not isinstance(step, dict):
@@ -587,7 +599,9 @@ def _follow_intermediate_links(
         try:
             response = fetch(current_url, headers=headers, allow_insecure=allow_insecure)
         except Exception as e:
-            return current_url, f"Failed to fetch intermediate URL ({current_url}): {e}"
+            if _is_forbidden(e):
+                return current_url, None, current_url
+            return current_url, f"Failed to fetch intermediate URL ({current_url}): {e}", None
 
         links = _extract_links(
             response.text(),
@@ -606,13 +620,15 @@ def _follow_intermediate_links(
         )
 
         if not links:
-            return current_url, (
-                f"Intermediate link step {i} found no matching links (url={current_url}, regex={step_regex!r})"
+            return (
+                current_url,
+                (f"Intermediate link step {i} found no matching links (url={current_url}, regex={step_regex!r})"),
+                None,
             )
 
         current_url = links[-1]  # Obtainium takes the last link after sorting
 
-    return current_url, None
+    return current_url, None, None
 
 
 def test_html(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
@@ -622,9 +638,11 @@ def test_html(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     req_headers = _parse_request_headers(settings)
     intermediate_links = settings.get("intermediateLink", [])
 
-    current_url, error = _follow_intermediate_links(
+    current_url, error, blocked_url = _follow_intermediate_links(
         app["url"], intermediate_links, req_headers, allow_insecure=insecure
     )
+    if blocked_url:
+        return _host_blocked(result, blocked_url)
     if error:
         result.error = error
         return result
@@ -632,6 +650,8 @@ def test_html(app: dict[str, Any], settings: dict[str, Any]) -> TestResult:
     try:
         response = fetch(current_url, headers=req_headers, allow_insecure=insecure)
     except Exception as e:
+        if _is_forbidden(e):
+            return _host_blocked(result, current_url)
         result.error = f"Failed to fetch final URL ({current_url}): {e}"
         return result
 
