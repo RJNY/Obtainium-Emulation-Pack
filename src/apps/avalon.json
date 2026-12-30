@@ -1,0 +1,17 @@
+{
+  "id": "dev.avalon.launcher",
+  "url": "https://github.com/adrigm/avalon-releases",
+  "author": "adrigm",
+  "name": "Avalon",
+  "additionalSettings": {
+    "includePrereleases": true,
+    "about": "Frontend for dual-screen and single-screen Android handhelds"
+  },
+  "categories": [
+    "Frontend"
+  ],
+  "overrideSource": "GitHub",
+  "meta": {
+    "urlOverride": "https://avalon-launcher.com"
+  }
+}
