@@ -1,0 +1,17 @@
+{
+  "id": "io.unom.punktfunk",
+  "url": "https://git.unom.io/unom/punktfunk/releases",
+  "author": "Enrico Bühler",
+  "name": "Punktfunk",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "about": "Punktfunk streams your PC to any screen you own, whether you're on the go or on the couch. Fast, open source, and built with love."
+  },
+  "categories": [
+    "Streaming"
+  ],
+  "overrideSource": "Codeberg",
+  "meta": {
+    "urlOverride": "https://punktfunk.unom.io/"
+  }
+}
