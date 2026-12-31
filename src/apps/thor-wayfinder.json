@@ -1,0 +1,14 @@
+{
+  "id": "app.wayfinder",
+  "url": "https://github.com/Thor-Wayfinder/thor-wayfinder/releases",
+  "author": "Thor-Wayfinder",
+  "name": "Thor Wayfinder",
+  "additionalSettings": {
+    "verifyLatestTag": true,
+    "about": "Wayfinder — two screens, one controller. Moves apps between the AYN Thor's screens, per-game controls, quick panel. Source-available."
+  },
+  "categories": [
+    "Utilities"
+  ],
+  "overrideSource": "GitHub"
+}
